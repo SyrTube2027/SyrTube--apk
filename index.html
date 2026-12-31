@@ -1716,3 +1716,466 @@
       <button class="nav-btn" data-nav="settings" type="button">
         <svg class="svg-stroke" viewBox="0 0 24 24">
           <circle cx="12" cy="12" r="3"></circle>
+          <path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3h.1a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8v.1a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"></path>
+        </svg>
+        <span>الإعدادات</span>
+      </button>
+    </nav>
+  </section>
+
+  <!-- 4) المتصفح الداخلي -->
+  <section id="browser-screen" class="screen">
+    <div class="browser-bar">
+      <button id="browser-back" class="browser-btn" type="button">رجوع</button>
+      <div id="browser-url" class="browser-url">about:blank</div>
+      <button id="browser-close" class="browser-btn" type="button">إغلاق</button>
+    </div>
+    <iframe id="browser-frame" class="browser-frame" src="about:blank"></iframe>
+  </section>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    (function () {
+      var STORAGE_KEY = "syrtube_onboarding_done_v1";
+      var PLAYLISTS_KEY = "syrtube_playlists_v1";
+      var SETTINGS_KEY = "syrtube_settings_v1";
+      var YT_URL = "https://m.youtube.com";
+      var currentSlide = 0;
+      var totalSlides = 4;
+
+      var splashEl = document.getElementById("splash-screen");
+      var onboardingEl = document.getElementById("onboarding-screen");
+      var homeEl = document.getElementById("home-screen");
+      var browserEl = document.getElementById("browser-screen");
+
+      var homeHeaderEl = document.getElementById("home-header");
+      var homeBodyEl = document.getElementById("home-body");
+      var searchViewEl = document.getElementById("search-view");
+      var ytPanelEl = document.getElementById("panel-youtube");
+      var ytFrameEl = document.getElementById("yt-inline-frame");
+      var downloadsViewEl = document.getElementById("downloads-view");
+      var settingsViewEl = document.getElementById("settings-view");
+
+      var trackEl = document.getElementById("ob-track");
+      var dots = document.querySelectorAll(".ob-dot");
+      var nextBtn = document.getElementById("ob-next");
+      var skipBtn = document.getElementById("ob-skip");
+
+      var frameEl = document.getElementById("browser-frame");
+      var urlBarEl = document.getElementById("browser-url");
+
+      var dlFilter = "all";
+      var dlQuery = "";
+      var playlistsData = [];
+      var toastTimer = null;
+
+      var defaultSettings = {
+        lang: "ar-SY",
+        safe: false,
+        player: "internal",
+        path: "/storage/emulated/0/SyrTube/download/",
+        max: "infinity",
+        wifi: false
+      };
+
+      function showToast(msg) {
+        var el = document.getElementById("toast");
+        if (!el) return;
+        el.textContent = msg;
+        el.classList.add("show");
+        if (toastTimer) clearTimeout(toastTimer);
+        toastTimer = setTimeout(function () {
+          el.classList.remove("show");
+        }, 2000);
+      }
+
+      function safeGetStorage(key) {
+        try { return localStorage.getItem(key); } catch (e) { return null; }
+      }
+
+      function safeSetStorage(key, val) {
+        try { localStorage.setItem(key, val); } catch (e) {}
+      }
+
+      function fmtGB(bytes) {
+        return (bytes / (1024 * 1024 * 1024)).toFixed(1) + " GB";
+      }
+
+      function setStorageUI(totalBytes, freeBytes) {
+        var pctEl = document.getElementById("sb-pct");
+        var fillEl = document.getElementById("sb-fill");
+        var usedEl = document.getElementById("sb-used");
+        var freeEl = document.getElementById("sb-free");
+        if (!pctEl || !fillEl || !usedEl || !freeEl) return;
+
+        if (typeof totalBytes === "number" && totalBytes > 0 && typeof freeBytes === "number" && freeBytes >= 0) {
+          var usedBytes = Math.max(0, totalBytes - freeBytes);
+          var pct = Math.min(100, Math.max(0, Math.round((usedBytes / totalBytes) * 100)));
+          pctEl.textContent = pct + "%";
+          fillEl.style.width = pct + "%";
+          usedEl.innerHTML = "مستخدم: <span>" + fmtGB(usedBytes) + "</span>";
+          freeEl.innerHTML = "متاح: <span>" + fmtGB(freeBytes) + "</span>";
+        }
+      }
+
+      function updateStorageInfo() {
+        if (window.AndroidBridge && typeof window.AndroidBridge.getStorageInfo === "function") {
+          try {
+            var info = JSON.parse(window.AndroidBridge.getStorageInfo());
+            if (info && info.total > 0) {
+              setStorageUI(info.total, info.free);
+              return;
+            }
+          } catch (e) {}
+        }
+      }
+
+      function fixImagePaths() {
+        var imgs = document.querySelectorAll("img[data-src-list]");
+        for (var i = 0; i < imgs.length; i++) {
+          (function (img) {
+            var list = (img.getAttribute("data-src-list") || "").split("|");
+            var cleanList = [];
+            for (var k = 0; k < list.length; k++) {
+              if (list[k]) cleanList.push(list[k]);
+            }
+            var idx = 0;
+            function tryNext() {
+              if (idx >= cleanList.length) {
+                img.style.display = "none";
+                return;
+              }
+              img.src = cleanList[idx++];
+            }
+            img.onerror = tryNext;
+            tryNext();
+          })(imgs[i]);
+        }
+      }
+
+      function loadSettings() {
+        var raw = safeGetStorage(SETTINGS_KEY);
+        if (!raw) {
+          return {
+            lang: defaultSettings.lang,
+            safe: defaultSettings.safe,
+            player: defaultSettings.player,
+            path: defaultSettings.path,
+            max: "infinity",
+            wifi: defaultSettings.wifi
+          };
+        }
+        try {
+          var p = JSON.parse(raw) || {};
+          return {
+            lang: p.lang || defaultSettings.lang,
+            safe: !!p.safe,
+            player: p.player || defaultSettings.player,
+            path: p.path || defaultSettings.path,
+            max: "infinity",
+            wifi: !!p.wifi
+          };
+        } catch (e) {
+          return {
+            lang: defaultSettings.lang,
+            safe: defaultSettings.safe,
+            player: defaultSettings.player,
+            path: defaultSettings.path,
+            max: "infinity",
+            wifi: defaultSettings.wifi
+          };
+        }
+      }
+
+      var currentSettings = loadSettings();
+
+      function applySettingsToUI() {
+        document.getElementById("set-lang").value = currentSettings.lang;
+        document.getElementById("set-safe").checked = currentSettings.safe;
+        document.getElementById("set-player").value = currentSettings.player;
+        document.getElementById("set-path").value = currentSettings.path;
+        document.getElementById("set-max").value = currentSettings.max || "infinity";
+        document.getElementById("set-wifi").checked = currentSettings.wifi;
+        document.documentElement.lang = currentSettings.lang === "en" ? "en" : "ar";
+        document.documentElement.dir = currentSettings.lang === "en" ? "ltr" : "rtl";
+      }
+
+      function saveSettingsFromUI() {
+        currentSettings = {
+          lang: document.getElementById("set-lang").value,
+          safe: document.getElementById("set-safe").checked,
+          player: document.getElementById("set-player").value,
+          path: document.getElementById("set-path").value.trim() || defaultSettings.path,
+          max: "infinity",
+          wifi: document.getElementById("set-wifi").checked
+        };
+        safeSetStorage(SETTINGS_KEY, JSON.stringify(currentSettings));
+        applySettingsToUI();
+        updateStorageInfo();
+        showToast("تم حفظ الإعدادات");
+      }
+
+      function loadPlaylists() {
+        var raw = safeGetStorage(PLAYLISTS_KEY);
+        if (raw) {
+          try {
+            var arr = JSON.parse(raw);
+            if (arr && arr.length) return arr;
+          } catch (e) {}
+        }
+        return [
+          { id: "pl-1", name: "المفضلة", count: 0 },
+          { id: "pl-2", name: "أناشيد ودروس", count: 0 }
+        ];
+      }
+
+      function savePlaylists() {
+        safeSetStorage(PLAYLISTS_KEY, JSON.stringify(playlistsData));
+      }
+
+      playlistsData = loadPlaylists();
+
+      function renderDownloadsList() {
+        var listEl = document.getElementById("dl-list");
+        listEl.innerHTML = "";
+
+        if (dlFilter === "playlists") {
+          var createBox = document.createElement("div");
+          createBox.className = "playlist-create-box";
+          var input = document.createElement("input");
+          input.type = "text";
+          input.placeholder = "اسم قائمة تشغيل جديدة...";
+          var btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "yt-inline-btn";
+          btn.textContent = "إنشاء";
+          btn.onclick = function () {
+            var name = input.value.trim();
+            if (!name) return;
+            playlistsData.push({ id: "pl-" + Date.now(), name: name, count: 0 });
+            savePlaylists();
+            renderDownloadsList();
+            showToast("تم إنشاء القائمة");
+          };
+          createBox.appendChild(input);
+          createBox.appendChild(btn);
+          listEl.appendChild(createBox);
+
+          for (var i = 0; i < playlistsData.length; i++) {
+            var pl = playlistsData[i];
+            if (dlQuery && pl.name.toLowerCase().indexOf(dlQuery) === -1) continue;
+            var item = document.createElement("div");
+            item.className = "dl-item";
+            item.innerHTML =
+              '<div class="dl-thumb"><svg class="svg-stroke" viewBox="0 0 24 24"><path d="M4 6h16M4 12h10M4 18h10M18 14v6l4-3-4-3z"></path></svg></div>' +
+              '<div class="dl-meta"><div class="dl-name">' + pl.name + '</div><div class="dl-sub">' + pl.count + ' عنصر</div></div>';
+            listEl.appendChild(item);
+          }
+          return;
+        }
+
+        var empty = document.createElement("div");
+        empty.className = "dl-empty";
+        empty.textContent = "لا توجد ملفات محملة بعد.";
+        listEl.appendChild(empty);
+      }
+
+      function showScreen(el) {
+        var screens = document.querySelectorAll(".screen");
+        for (var i = 0; i < screens.length; i++) screens[i].classList.remove("active");
+        el.classList.add("active");
+      }
+
+      function goToSlide(index) {
+        if (index < 0) index = 0;
+        if (index >= totalSlides) index = totalSlides - 1;
+        currentSlide = index;
+        trackEl.style.transform = "translateX(" + (currentSlide * 25) + "%)";
+        for (var i = 0; i < dots.length; i++) {
+          dots[i].classList.toggle("active", i === currentSlide);
+        }
+        nextBtn.textContent = currentSlide === totalSlides - 1 ? "ابدأ الآن" : "التالي";
+      }
+
+      function finishOnboarding() {
+        safeSetStorage(STORAGE_KEY, "1");
+        showScreen(homeEl);
+      }
+
+      function openBrowser(url) {
+        urlBarEl.textContent = url;
+        frameEl.src = url;
+        showScreen(browserEl);
+      }
+
+      function switchNav(name) {
+        var navBtns = document.querySelectorAll(".nav-btn");
+        for (var i = 0; i < navBtns.length; i++) {
+          navBtns[i].classList.toggle("active", navBtns[i].getAttribute("data-nav") === name);
+        }
+        homeHeaderEl.style.display = name === "download" ? "" : "none";
+        searchViewEl.style.display = name === "download" ? "" : "none";
+        ytPanelEl.classList.remove("active");
+        downloadsViewEl.classList.toggle("active", name === "play");
+        settingsViewEl.classList.toggle("active", name === "settings");
+        homeBodyEl.className = "home-body";
+        if (name === "play") {
+          homeBodyEl.classList.add("downloads-mode");
+          updateStorageInfo();
+          renderDownloadsList();
+        } else if (name === "settings") {
+          homeBodyEl.classList.add("settings-mode");
+        }
+      }
+
+      nextBtn.onclick = function () {
+        if (currentSlide < totalSlides - 1) goToSlide(currentSlide + 1);
+        else finishOnboarding();
+      };
+      skipBtn.onclick = finishOnboarding;
+      for (var d = 0; d < dots.length; d++) {
+        (function (idx) {
+          dots[idx].onclick = function () { goToSlide(idx); };
+        })(d);
+      }
+
+      var topTabs = document.querySelectorAll(".top-tab");
+      for (var t = 0; t < topTabs.length; t++) {
+        (function (tab) {
+          tab.onclick = function () {
+            var which = tab.getAttribute("data-tab");
+            for (var j = 0; j < topTabs.length; j++) topTabs[j].classList.remove("active");
+            tab.classList.add("active");
+            if (which === "youtube") {
+              searchViewEl.style.display = "none";
+              ytPanelEl.classList.add("active");
+              homeBodyEl.classList.add("yt-mode");
+              if (ytFrameEl.src === "about:blank") ytFrameEl.src = YT_URL;
+            } else {
+              searchViewEl.style.display = "";
+              ytPanelEl.classList.remove("active");
+              homeBodyEl.classList.remove("yt-mode");
+            }
+          };
+        })(topTabs[t]);
+      }
+
+      document.getElementById("yt-reload").onclick = function () { ytFrameEl.src = YT_URL; };
+      document.getElementById("yt-back-home").onclick = function () { topTabs[0].click(); };
+
+      var siteBtns = document.querySelectorAll(".site-btn");
+      for (var s = 0; s < siteBtns.length; s++) {
+        (function (btn) {
+          btn.onclick = function () { openBrowser(btn.getAttribute("data-url")); };
+        })(siteBtns[s]);
+      }
+
+      document.getElementById("search-form").onsubmit = function (e) {
+        e.preventDefault();
+        var q = document.getElementById("search-input").value.trim();
+        if (!q) return;
+        if (q.indexOf("http://") === 0 || q.indexOf("https://") === 0) {
+          openBrowser(q);
+        } else {
+          openBrowser("https://m.youtube.com/results?search_query=" + encodeURIComponent(q));
+        }
+      };
+
+      document.getElementById("browser-back").onclick = function () {
+        try { frameEl.contentWindow.history.back(); } catch (e) {}
+      };
+      document.getElementById("browser-close").onclick = function () {
+        frameEl.src = "about:blank";
+        showScreen(homeEl);
+      };
+
+      var navBtnsAll = document.querySelectorAll(".nav-btn");
+      for (var n = 0; n < navBtnsAll.length; n++) {
+        (function (btn) {
+          btn.onclick = function () { switchNav(btn.getAttribute("data-nav")); };
+        })(navBtnsAll[n]);
+      }
+
+      document.getElementById("dl-search-toggle").onclick = function () {
+        document.getElementById("dl-search-wrap").classList.toggle("open");
+      };
+      document.getElementById("dl-search-input").oninput = function () {
+        dlQuery = this.value.trim().toLowerCase();
+        renderDownloadsList();
+      };
+      document.getElementById("dl-delete-btn").onclick = function () {
+        showToast("لا توجد ملفات محددة للحذف");
+      };
+      document.getElementById("dl-filter-toggle").onclick = function () {
+        this.classList.toggle("active-filter");
+      };
+      var chips = document.querySelectorAll(".dl-chip");
+      for (var c = 0; c < chips.length; c++) {
+        (function (chip) {
+          chip.onclick = function () {
+            for (var x = 0; x < chips.length; x++) chips[x].classList.remove("active");
+            chip.classList.add("active");
+            dlFilter = chip.getAttribute("data-type");
+            renderDownloadsList();
+          };
+        })(chips[c]);
+      }
+
+      var settingIds = ["set-lang", "set-safe", "set-player", "set-path", "set-max", "set-wifi"];
+      for (var si = 0; si < settingIds.length; si++) {
+        document.getElementById(settingIds[si]).onchange = saveSettingsFromUI;
+      }
+
+      document.getElementById("settings-reset-btn").onclick = function () {
+        currentSettings = {
+          lang: defaultSettings.lang,
+          safe: defaultSettings.safe,
+          player: defaultSettings.player,
+          path: defaultSettings.path,
+          max: defaultSettings.max,
+          wifi: defaultSettings.wifi
+        };
+        safeSetStorage(SETTINGS_KEY, JSON.stringify(currentSettings));
+        applySettingsToUI();
+        updateStorageInfo();
+        showToast("تمت استعادة الإعدادات الافتراضية");
+      };
+
+      document.getElementById("set-clear-cache").onclick = function () {
+        var statusEl = document.getElementById("cache-status-text");
+        if (window.caches && typeof window.caches.keys === "function") {
+          window.caches.keys().then(function (keys) {
+            return Promise.all(keys.map(function (k) { return window.caches.delete(k); }));
+          }).then(function () {
+            statusEl.textContent = "تم تنظيف الكاش بنجاح";
+            showToast("تم تنظيف الكاش");
+          })["catch"](function () {
+            statusEl.textContent = "تعذّر مسح Cache Storage";
+          });
+        } else {
+          statusEl.textContent = "Cache Storage غير متاح في هذا المتصفح";
+          showToast("تم الفحص — لا يوجد كاش");
+        }
+      };
+
+      document.getElementById("set-replay-ob").onclick = function () {
+        goToSlide(0);
+        showScreen(onboardingEl);
+      };
+
+      fixImagePaths();
+      applySettingsToUI();
+      updateStorageInfo();
+
+      setTimeout(function () {
+        if (safeGetStorage(STORAGE_KEY) === "1") {
+          showScreen(homeEl);
+        } else {
+          showScreen(onboardingEl);
+        }
+      }, 1200);
+    })();
+  </script>
+</body>
+</html>
