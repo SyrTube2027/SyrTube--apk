@@ -48,7 +48,15 @@
     #splash-screen {
       background: radial-gradient(circle at 50% 42%, #173828 0%, #09130e 72%);
       align-items: center; justify-content: center; z-index: 50;
+      animation: splashAutoHide 0.35s ease 1.8s forwards;
     }
+    #splash-screen.done {
+      display: none;
+    }
+    @keyframes splashAutoHide {
+      to { opacity: 0; visibility: hidden; pointer-events: none; }
+    }
+
     .splash-frame {
       position: relative; display: flex; flex-direction: column; align-items: center; gap: 16px;
       padding: 34px 40px; border: 1px solid var(--gold-line); border-radius: 28px;
@@ -300,7 +308,7 @@
     </div>
   </section>
 
-  <section id="home-screen" class="screen">
+  <section id="home-screen" class="screen active">
     <div class="andalus-pattern dark-subtle"></div>
 
     <header id="home-header" class="top-header">
@@ -753,7 +761,10 @@
       }
 
       function openHomeNow() {
-        if (splashEl) splashEl.classList.remove("active");
+        if (splashEl) {
+          splashEl.classList.remove("active");
+          splashEl.classList.add("done");
+        }
         if (homeEl) homeEl.classList.add("active");
       }
 
@@ -911,229 +922,4 @@
             var item = document.createElement("div");
             item.className = "dl-item";
             item.innerHTML =
-              '<div class="dl-thumb"><svg class="svg-stroke" viewBox="0 0 24 24"><path d="M4 6h16M4 12h10M4 18h10M18 14v6l4-3-4-3z"></path></svg></div>' +
-              '<div class="dl-meta"><div class="dl-name">' + pl.name + '</div><div class="dl-sub">' + pl.count + ' عنصر</div></div>';
-            listEl.appendChild(item);
-          }
-          return;
-        }
-        var empty = document.createElement("div");
-        empty.className = "dl-empty";
-        empty.textContent = "لا توجد ملفات محملة بعد.";
-        listEl.appendChild(empty);
-      }
-
-      function showScreen(el) {
-        var screens = document.querySelectorAll(".screen");
-        for (var i = 0; i < screens.length; i++) screens[i].classList.remove("active");
-        el.classList.add("active");
-      }
-
-      function normalizeUrl(raw) {
-        var s = (raw || "").trim();
-        if (!s) return "";
-        if (/^https?:\/\//i.test(s)) return s;
-        if (/^(www\.|m\.)?(youtube\.com|youtu\.be|tiktok\.com|instagram\.com|facebook\.com)\//i.test(s)) return "https://" + s;
-        return "";
-      }
-
-      function isBlockedEmbedUrl(url) {
-        var u = (url || "").toLowerCase();
-        return u.indexOf("youtube.com") !== -1 || u.indexOf("youtu.be") !== -1;
-      }
-
-      function renderFormats(data) {
-        formatsListEl.innerHTML = "";
-        var formats = (data && data.formats) || [];
-        if (!formats.length) {
-          formatsStatusEl.textContent = "لم يتم العثور على صيغ مباشرة لهذا الرابط.";
-          return;
-        }
-        formatsStatusEl.textContent = data.title || "اختر صيغة التحميل:";
-        for (var i = 0; i < formats.length; i++) {
-          (function (fmt) {
-            var row = document.createElement("div");
-            row.className = "format-row";
-            var label = document.createElement("span");
-            label.className = "format-label";
-            label.textContent = (fmt.label || fmt.ext || "ملف") + (fmt.size ? " (" + fmt.size + ")" : "");
-            var btn = document.createElement("button");
-            btn.type = "button";
-            btn.className = "yt-inline-btn gold-btn";
-            btn.textContent = "تحميل";
-            btn.onclick = function () {
-              if (window.AndroidBridge && typeof window.AndroidBridge.downloadFile === "function") {
-                window.AndroidBridge.downloadFile(fmt.url, (data.title || "media") + "." + (fmt.ext || "mp4"));
-              } else {
-                window.open(fmt.url, "_blank", "noopener,noreferrer");
-              }
-            };
-            row.appendChild(label);
-            row.appendChild(btn);
-            formatsListEl.appendChild(row);
-          })(formats[i]);
-        }
-      }
-
-      function fetchFormats(url) {
-        formatsCardEl.classList.add("show");
-        formatsListEl.innerHTML = "";
-        formatsUrlEl.textContent = url;
-
-        if (window.AndroidBridge && typeof window.AndroidBridge.extractFormats === "function") {
-          formatsStatusEl.textContent = "جاري جلب الصيغ...";
-          try {
-            var res = JSON.parse(window.AndroidBridge.extractFormats(url));
-            renderFormats(res);
-            return;
-          } catch (e) {}
-        }
-
-        if (!EXTRACTOR_API) {
-          formatsStatusEl.textContent = "تم التقاط الرابط بدون فتح الصفحة. اربط خدمة الاستخراج لجلب الصيغ.";
-          return;
-        }
-
-        formatsStatusEl.textContent = "جاري جلب الصيغ...";
-        fetch(EXTRACTOR_API + (EXTRACTOR_API.indexOf("?") === -1 ? "?" : "&") + "url=" + encodeURIComponent(url))
-          .then(function (r) { if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); })
-          .then(renderFormats)
-          ["catch"](function () { formatsStatusEl.textContent = "تعذّر جلب الصيغ تلقائياً."; });
-      }
-
-      function openBrowser(url) {
-        currentBrowserUrl = url;
-        urlBarEl.textContent = url;
-        fallbackLinkEl.href = url;
-        showScreen(browserEl);
-        if (isBlockedEmbedUrl(url)) {
-          frameEl.style.display = "none";
-          frameEl.src = "about:blank";
-          fallbackEl.classList.add("show");
-          return;
-        }
-        fallbackEl.classList.remove("show");
-        frameEl.style.display = "";
-        frameEl.src = url;
-      }
-
-      function switchNav(name) {
-        var navBtns = document.querySelectorAll(".nav-btn");
-        for (var i = 0; i < navBtns.length; i++) navBtns[i].classList.toggle("active", navBtns[i].getAttribute("data-nav") === name);
-        homeHeaderEl.style.display = name === "download" ? "" : "none";
-        searchViewEl.style.display = name === "download" ? "" : "none";
-        ytPanelEl.classList.remove("active");
-        downloadsViewEl.classList.toggle("active", name === "play");
-        settingsViewEl.classList.toggle("active", name === "settings");
-        homeBodyEl.className = "home-body";
-        if (name === "play") { homeBodyEl.classList.add("downloads-mode"); updateStorageInfo(); renderDownloadsList(); }
-        else if (name === "settings") { homeBodyEl.classList.add("settings-mode"); }
-      }
-
-      var topTabs = document.querySelectorAll(".top-tab");
-      for (var t = 0; t < topTabs.length; t++) {
-        (function (tab) {
-          tab.onclick = function () {
-            var which = tab.getAttribute("data-tab");
-            for (var j = 0; j < topTabs.length; j++) topTabs[j].classList.remove("active");
-            tab.classList.add("active");
-            if (which === "youtube") {
-              searchViewEl.style.display = "none";
-              ytPanelEl.classList.add("active");
-              homeBodyEl.classList.add("yt-mode");
-              if (ytFrameEl.src === "about:blank") ytFrameEl.src = YT_URL;
-            } else {
-              searchViewEl.style.display = "";
-              ytPanelEl.classList.remove("active");
-              homeBodyEl.classList.remove("yt-mode");
-            }
-          };
-        })(topTabs[t]);
-      }
-
-      document.getElementById("yt-reload").onclick = function () { ytFrameEl.src = YT_URL; };
-      document.getElementById("yt-back-home").onclick = function () { topTabs[0].click(); };
-
-      var siteBtns = document.querySelectorAll(".site-btn");
-      for (var s = 0; s < siteBtns.length; s++) {
-        (function (btn) { btn.onclick = function () { openBrowser(btn.getAttribute("data-url")); }; })(siteBtns[s]);
-      }
-
-      document.getElementById("search-form").onsubmit = function (e) {
-        e.preventDefault();
-        var raw = document.getElementById("search-input").value.trim();
-        if (!raw) return;
-        var url = normalizeUrl(raw);
-        if (url) fetchFormats(url);
-        else openBrowser("https://m.youtube.com/results?search_query=" + encodeURIComponent(raw));
-      };
-
-      document.getElementById("browser-copy-btn").onclick = function () {
-        if (!currentBrowserUrl) return;
-        if (navigator.clipboard && navigator.clipboard.writeText) {
-          navigator.clipboard.writeText(currentBrowserUrl).then(function () { showToast("تم نسخ الرابط"); })["catch"](function () { showToast("تعذّر النسخ التلقائي"); });
-        } else { showToast("انسخ الرابط من الشريط العلوي"); }
-      };
-      document.getElementById("browser-back").onclick = function () { try { frameEl.contentWindow.history.back(); } catch (e) {} };
-      document.getElementById("browser-close").onclick = function () { frameEl.src = "about:blank"; fallbackEl.classList.remove("show"); showScreen(homeEl); };
-
-      var navBtnsAll = document.querySelectorAll(".nav-btn");
-      for (var n = 0; n < navBtnsAll.length; n++) {
-        (function (btn) { btn.onclick = function () { switchNav(btn.getAttribute("data-nav")); }; })(navBtnsAll[n]);
-      }
-
-      document.getElementById("dl-search-toggle").onclick = function () { document.getElementById("dl-search-wrap").classList.toggle("open"); };
-      document.getElementById("dl-search-input").oninput = function () { dlQuery = this.value.trim().toLowerCase(); renderDownloadsList(); };
-      document.getElementById("dl-delete-btn").onclick = function () { showToast("لا توجد ملفات محددة للحذف"); };
-      document.getElementById("dl-filter-toggle").onclick = function () { this.classList.toggle("active-filter"); };
-
-      var chips = document.querySelectorAll(".dl-chip");
-      for (var c = 0; c < chips.length; c++) {
-        (function (chip) {
-          chip.onclick = function () {
-            for (var x = 0; x < chips.length; x++) chips[x].classList.remove("active");
-            chip.classList.add("active");
-            dlFilter = chip.getAttribute("data-type");
-            renderDownloadsList();
-          };
-        })(chips[c]);
-      }
-
-      var settingIds = ["set-lang", "set-safe", "set-player", "set-path", "set-max", "set-wifi"];
-      for (var si = 0; si < settingIds.length; si++) document.getElementById(settingIds[si]).onchange = saveSettingsFromUI;
-
-      document.getElementById("settings-reset-btn").onclick = function () {
-        currentSettings = cloneDefaultSettings();
-        safeSetStorage(SETTINGS_KEY, JSON.stringify(currentSettings));
-        applySettingsToUI();
-        updateStorageInfo();
-        showToast("تمت استعادة الإعدادات الافتراضية");
-      };
-
-      document.getElementById("set-clear-cache").onclick = function () {
-        var statusEl = document.getElementById("cache-status-text");
-        if (window.caches && typeof window.caches.keys === "function") {
-          window.caches.keys().then(function (keys) {
-            return Promise.all(keys.map(function (k) { return window.caches.delete(k); }));
-          }).then(function () { statusEl.textContent = "تم تنظيف الكاش بنجاح"; showToast("تم تنظيف الكاش"); })
-            ["catch"](function () { statusEl.textContent = "تعذّر مسح Cache Storage"; });
-        } else {
-          statusEl.textContent = "Cache Storage غير متاح في هذا المتصفح";
-          showToast("تم الفحص — لا يوجد كاش");
-        }
-      };
-
-      try {
-        fixImagePaths();
-        applySettingsToUI();
-        updateStorageInfo();
-      } catch (e) {}
-
-      setTimeout(openHomeNow, 800);
-      window.addEventListener("load", function () {
-        setTimeout(openHomeNow, 1200);
-      });
-    })();
-  </script>
-</body>
-</html>
+        
