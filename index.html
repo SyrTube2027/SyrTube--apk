@@ -11,407 +11,1363 @@
       --surface-glass: rgba(18, 35, 27, 0.78);
       --surface-elevated: #14291f;
       --surface-card: #0e1e16;
-      --cream-card: #fbf8f2;
       --gold: #d6b25e;
       --gold-bright: #ecd086;
       --gold-line: rgba(214, 178, 94, 0.34);
-      --gold-soft: rgba(214, 178, 94, 0.12);
       --ink-light: #f4efe6;
       --ink-muted: #9eb0a5;
-      --ink-dark: #15221b;
-      --emerald-accent: #1d6b43;
-      --emerald-bright: #2e9a62;
       --danger: #e26d6d;
     }
 
-    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
 
     html, body {
-      margin: 0; padding: 0; width: 100%; height: 100%;
-      background: var(--bg-obsidian); color: var(--ink-light);
-      font-family: "Segoe UI", Tahoma, Arial, sans-serif; overflow: hidden;
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      background: var(--bg-obsidian);
+      color: var(--ink-light);
+      font-family: "Segoe UI", Tahoma, Arial, sans-serif;
+      overflow: hidden;
     }
 
     .andalus-pattern {
-      position: absolute; inset: 0; pointer-events: none; opacity: 0.11;
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      opacity: 0.11;
       background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120' viewBox='0 0 120 120'%3E%3Cg fill='none' stroke='%23d6b25e' stroke-width='0.9'%3E%3Cpath d='M60 6 L74 28 L98 22 L92 46 L114 60 L92 74 L98 98 L74 92 L60 114 L46 92 L22 98 L28 74 L6 60 L28 46 L22 22 L46 28 Z'/%3E%3Ccircle cx='60' cy='60' r='22'/%3E%3Crect x='44' y='44' width='32' height='32' transform='rotate(45 60 60)'/%3E%3C/g%3E%3C/svg%3E");
       background-size: 120px 120px;
     }
-    .andalus-pattern.dark-subtle { opacity: 0.06; }
+
+    .andalus-pattern.dark-subtle {
+      opacity: 0.06;
+    }
 
     .screen {
-      position: fixed; inset: 0; display: none; flex-direction: column;
-      width: 100%; height: 100%; overflow: hidden;
+      position: fixed;
+      inset: 0;
+      display: none;
+      flex-direction: column;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
     }
-    .screen.active { display: flex; }
+
+    .screen.active {
+      display: flex;
+    }
 
     /* 1) شاشة البداية */
     #splash-screen {
       background: radial-gradient(circle at 50% 42%, #173828 0%, #09130e 72%);
-      align-items: center; justify-content: center; z-index: 50;
+      align-items: center;
+      justify-content: center;
+      z-index: 50;
+      cursor: pointer;
     }
+
     .splash-frame {
-      position: relative; display: flex; flex-direction: column; align-items: center;
-      gap: 16px; padding: 34px 40px; border: 1px solid var(--gold-line);
-      border-radius: 28px; background: rgba(9, 20, 15, 0.72);
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 16px;
+      padding: 34px 40px;
+      border: 1px solid var(--gold-line);
+      border-radius: 28px;
+      background: rgba(9, 20, 15, 0.72);
       box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55), inset 0 0 0 1px rgba(214, 178, 94, 0.12);
     }
-    .splash-frame::before, .splash-frame::after {
-      content: ""; position: absolute; width: 18px; height: 18px;
-      border-color: var(--gold); opacity: 0.75;
+
+    .splash-frame::before,
+    .splash-frame::after {
+      content: "";
+      position: absolute;
+      width: 18px;
+      height: 18px;
+      border-color: var(--gold);
+      opacity: 0.75;
     }
-    .splash-frame::before { top: 10px; right: 10px; border-top: 2px solid; border-right: 2px solid; }
-    .splash-frame::after { bottom: 10px; left: 10px; border-bottom: 2px solid; border-left: 2px solid; }
+    .splash-frame::before {
+      top: 10px; right: 10px;
+      border-top: 2px solid; border-right: 2px solid;
+    }
+    .splash-frame::after {
+      bottom: 10px; left: 10px;
+      border-bottom: 2px solid; border-left: 2px solid;
+    }
 
     .splash-logo-wrap {
-      width: 106px; height: 106px; border-radius: 26px; padding: 6px;
+      width: 106px;
+      height: 106px;
+      border-radius: 26px;
+      padding: 6px;
       background: linear-gradient(145deg, rgba(236, 208, 134, 0.35), rgba(29, 107, 67, 0.25));
-      border: 1px solid var(--gold-line); display: flex; align-items: center;
-      justify-content: center; color: var(--gold-bright); position: relative; overflow: hidden;
-    }
-    .splash-logo-wrap img { width: 100%; height: 100%; object-fit: cover; border-radius: 20px; position: relative; z-index: 2; }
-    .logo-fallback-svg { width: 44px; height: 44px; fill: currentColor; position: absolute; z-index: 1; }
-    .splash-title {
-      font-size: 31px; font-weight: 800; letter-spacing: 1px;
-      background: linear-gradient(90deg, var(--gold), var(--gold-bright), var(--gold));
-      -webkit-background-clip: text; background-clip: text; color: transparent;
+      border: 1px solid var(--gold-line);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--gold-bright);
+      position: relative;
+      overflow: hidden;
     }
 
-    /* 3) الواجهة الرئيسية */
-    #home-screen { background: radial-gradient(circle at 50% 0%, #153123 0%, var(--bg-obsidian) 62%); }
+    .splash-logo-wrap img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      border-radius: 20px;
+      position: relative;
+      z-index: 2;
+    }
+
+    .logo-fallback-svg {
+      width: 44px;
+      height: 44px;
+      fill: currentColor;
+      position: absolute;
+      z-index: 1;
+    }
+
+    .splash-title {
+      font-size: 31px;
+      font-weight: 800;
+      letter-spacing: 1px;
+      background: linear-gradient(90deg, var(--gold), var(--gold-bright), var(--gold));
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+
+    /* 2) الواجهة الرئيسية */
+    #home-screen {
+      background: radial-gradient(circle at 50% 0%, #153123 0%, var(--bg-obsidian) 62%);
+    }
 
     .top-header {
-      position: relative; z-index: 2; padding: 12px 14px 0;
-      background: rgba(8, 16, 12, 0.85); border-bottom: 1px solid var(--gold-line);
+      position: relative;
+      z-index: 2;
+      padding: 12px 14px 0;
+      background: rgba(8, 16, 12, 0.85);
+      border-bottom: 1px solid var(--gold-line);
     }
-    .brand-strip { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; }
-    .brand-strip-left { display: flex; align-items: center; gap: 9px; }
-    .brand-logo-badge {
-      width: 28px; height: 28px; border-radius: 8px; border: 1px solid var(--gold-line);
-      background: #0d2318; color: var(--gold-bright); display: flex; align-items: center;
-      justify-content: center; overflow: hidden; flex-shrink: 0; position: relative;
-    }
-    .brand-logo-badge img { width: 100%; height: 100%; object-fit: cover; display: block; position: relative; z-index: 2; }
-    .brand-strip-left span { font-weight: 700; font-size: 16px; color: var(--gold-bright); }
 
-    .top-tabs { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
-    .top-tab {
-      background: transparent; border: none; color: var(--ink-muted); font-size: 14px;
-      padding: 9px 10px 12px; position: relative; cursor: pointer;
-      display: inline-flex; align-items: center; justify-content: center; gap: 7px;
+    .brand-strip {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 10px;
     }
-    .top-tab.active { color: var(--gold-bright); font-weight: 700; }
+
+    .brand-strip-left {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+    }
+
+    .brand-logo-badge {
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      border: 1px solid var(--gold-line);
+      background: #0d2318;
+      color: var(--gold-bright);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      flex-shrink: 0;
+      position: relative;
+    }
+
+    .brand-logo-badge img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      position: relative;
+      z-index: 2;
+    }
+
+    .brand-strip-left span {
+      font-weight: 700;
+      font-size: 16px;
+      color: var(--gold-bright);
+    }
+
+    .status-pill {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 999px;
+      border: 1px solid rgba(214, 178, 94, 0.25);
+      background: #0c1912;
+      color: var(--ink-muted);
+    }
+
+    .status-pill.online {
+      color: #7ee2a8;
+      border-color: rgba(126, 226, 168, 0.35);
+    }
+
+    .status-pill.offline {
+      color: var(--danger);
+      border-color: rgba(226, 109, 109, 0.35);
+    }
+
+    .top-tabs {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+    }
+
+    .top-tab {
+      background: transparent;
+      border: none;
+      color: var(--ink-muted);
+      font-size: 14px;
+      padding: 9px 10px 12px;
+      position: relative;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+    }
+
+    .top-tab.active {
+      color: var(--gold-bright);
+      font-weight: 700;
+    }
+
     .top-tab.active::after {
-      content: ""; position: absolute; left: 18%; right: 18%; bottom: 0;
-      height: 2.5px; border-radius: 999px 999px 0 0;
+      content: "";
+      position: absolute;
+      left: 18%;
+      right: 18%;
+      bottom: 0;
+      height: 2.5px;
+      border-radius: 999px 999px 0 0;
       background: linear-gradient(90deg, transparent, var(--gold), transparent);
     }
 
     .home-body {
-      position: relative; z-index: 2; flex: 1; min-height: 0; overflow-y: auto;
-      padding: 22px 16px 24px; display: flex; flex-direction: column;
+      position: relative;
+      z-index: 2;
+      flex: 1;
+      min-height: 0;
+      overflow-y: auto;
+      padding: 22px 16px 24px;
+      display: flex;
+      flex-direction: column;
     }
-    .home-body.yt-mode, .home-body.downloads-mode, .home-body.settings-mode { padding: 0; overflow: hidden; }
+
+    .home-body.yt-mode,
+    .home-body.downloads-mode,
+    .home-body.settings-mode {
+      padding: 0;
+      overflow: hidden;
+    }
 
     .hero-banner {
-      text-align: center; margin-bottom: 18px; padding: 20px 16px; border-radius: 22px;
+      text-align: center;
+      margin-bottom: 18px;
+      padding: 20px 16px;
+      border-radius: 22px;
       border: 1px solid var(--gold-line);
       background: linear-gradient(160deg, rgba(23, 54, 39, 0.72), rgba(11, 20, 15, 0.88));
     }
+
     .hero-banner .wordmark {
-      font-size: 32px; font-weight: 800;
+      font-size: 32px;
+      font-weight: 800;
       background: linear-gradient(90deg, var(--gold), #fff1c2, var(--gold));
-      -webkit-background-clip: text; background-clip: text; color: transparent; margin: 0;
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      margin: 0;
     }
+
     .hero-divider {
-      width: 110px; height: 1px; margin: 12px auto 0;
-      background: linear-gradient(90deg, transparent, var(--gold), transparent); position: relative;
+      width: 110px;
+      height: 1px;
+      margin: 12px auto 0;
+      background: linear-gradient(90deg, transparent, var(--gold), transparent);
+      position: relative;
     }
+
     .hero-divider::after {
-      content: ""; position: absolute; top: -3px; left: 50%; width: 7px; height: 7px;
-      transform: translateX(-50%) rotate(45deg); background: var(--gold);
+      content: "";
+      position: absolute;
+      top: -3px;
+      left: 50%;
+      width: 7px;
+      height: 7px;
+      transform: translateX(-50%) rotate(45deg);
+      background: var(--gold);
     }
 
     .search-box {
-      display: flex; align-items: center; gap: 10px; background: var(--surface-glass);
-      border: 1px solid var(--gold-line); border-radius: 999px;
-      padding: 6px 16px 6px 6px; box-shadow: 0 12px 28px rgba(0, 0, 0, 0.35);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--surface-glass);
+      border: 1px solid var(--gold-line);
+      border-radius: 999px;
+      padding: 6px 14px 6px 6px;
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.35);
     }
+
     .search-btn {
-      width: 44px; height: 44px; border-radius: 50%;
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
       border: 1px solid rgba(255, 241, 194, 0.35);
       background: linear-gradient(135deg, var(--gold-bright), var(--gold));
-      color: #0e1a13; display: flex; align-items: center; justify-content: center;
-      cursor: pointer; flex-shrink: 0;
+      color: #0e1a13;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      flex-shrink: 0;
     }
+
+    .clear-input-btn {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      border: 1px solid rgba(214, 178, 94, 0.28);
+      background: rgba(13, 36, 24, 0.9);
+      color: var(--gold-bright);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      flex-shrink: 0;
+      font-size: 14px;
+      font-weight: 800;
+      line-height: 1;
+      padding: 0;
+    }
+
+    .clear-input-btn.visible {
+      display: inline-flex;
+    }
+
+    .clear-input-btn:active {
+      transform: scale(0.92);
+    }
+
     .search-box input {
-      flex: 1; background: transparent; border: none; outline: none;
-      color: var(--ink-light); font-size: 14px; text-align: right;
+      flex: 1;
+      min-width: 0;
+      background: transparent;
+      border: none;
+      outline: none;
+      color: var(--ink-light);
+      font-size: 14px;
+      text-align: right;
+      direction: auto;
     }
-    .search-box input::placeholder { color: var(--ink-muted); }
+
+    .search-box input::placeholder {
+      color: var(--ink-muted);
+    }
+
+    .input-hint {
+      margin: 8px 6px 0;
+      font-size: 12px;
+      color: var(--ink-muted);
+      min-height: 18px;
+    }
+
+    .input-hint.error {
+      color: var(--danger);
+      font-weight: 700;
+    }
 
     .section-head {
-      display: flex; align-items: center; justify-content: flex-start;
-      margin: 22px 2px 11px; font-size: 13px; font-weight: 700; color: var(--gold);
+      display: flex;
+      align-items: center;
+      justify-content: flex-start;
+      margin: 16px 2px 11px;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--gold);
     }
 
-    .quick-sites { display: grid; grid-template-columns: repeat(4, 1fr); gap: 9px; }
+    .quick-sites {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 9px;
+    }
+
     .site-btn {
       position: relative;
       background: linear-gradient(180deg, rgba(22, 43, 33, 0.92), rgba(11, 20, 15, 0.96));
-      border: 1px solid var(--gold-line); border-radius: 18px; padding: 13px 6px 11px;
-      color: var(--ink-light); display: flex; flex-direction: column; align-items: center;
-      gap: 8px; font-size: 11px; font-weight: 600; cursor: pointer;
+      border: 1px solid var(--gold-line);
+      border-radius: 18px;
+      padding: 13px 6px 11px;
+      color: var(--ink-light);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+      font-size: 11px;
+      font-weight: 600;
+      cursor: pointer;
     }
-    .site-btn:active { transform: scale(0.96); border-color: var(--gold-bright); }
+
+    .site-btn:active {
+      transform: scale(0.96);
+      border-color: var(--gold-bright);
+    }
+
     .site-icon-ring {
-      width: 42px; height: 42px; border-radius: 14px; display: flex; align-items: center; justify-content: center;
+      width: 42px;
+      height: 42px;
+      border-radius: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
       background: radial-gradient(circle at 30% 25%, rgba(214, 178, 94, 0.22), rgba(13, 36, 24, 0.95));
-      border: 1px solid rgba(214, 178, 94, 0.35); color: var(--gold-bright);
+      border: 1px solid rgba(214, 178, 94, 0.35);
+      color: var(--gold-bright);
     }
 
-    .svg-icon { width: 20px; height: 20px; fill: currentColor; display: block; }
+    .svg-icon {
+      width: 20px;
+      height: 20px;
+      fill: currentColor;
+      display: block;
+    }
+
     .svg-stroke {
-      width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.9;
-      stroke-linecap: round; stroke-linejoin: round; display: block;
+      width: 20px;
+      height: 20px;
+      fill: none;
+      stroke: currentColor;
+      stroke-width: 1.9;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      display: block;
     }
 
-    .tab-panel { display: none; }
-    #panel-search.active {
-      display: block; margin-top: 18px; padding: 16px; border-radius: 18px;
-      border: 1px solid var(--gold-line); background: rgba(14, 26, 20, 0.88);
-      color: var(--ink-light); font-size: 14px; font-weight: 800; line-height: 1.9;
+    .tab-panel {
+      display: none;
     }
-    #panel-youtube.active { display: flex; flex-direction: column; flex: 1; width: 100%; height: 100%; }
+
+    #panel-search.active {
+      display: block;
+      margin-top: 18px;
+      padding: 16px;
+      border-radius: 18px;
+      border: 1px solid var(--gold-line);
+      background: rgba(14, 26, 20, 0.88);
+      color: var(--ink-light);
+      font-size: 14px;
+      font-weight: 800;
+      line-height: 1.9;
+    }
+
+    #panel-youtube.active {
+      display: flex;
+      flex-direction: column;
+      flex: 1;
+      width: 100%;
+      height: 100%;
+    }
 
     .yt-inline-bar {
-      display: flex; align-items: center; justify-content: space-between; gap: 8px;
-      padding: 8px 12px; background: #0b1610; border-bottom: 1px solid var(--gold-line);
-      font-size: 12px; color: var(--gold-bright);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 8px 12px;
+      background: #0b1610;
+      border-bottom: 1px solid var(--gold-line);
+      font-size: 12px;
+      color: var(--gold-bright);
+      flex-shrink: 0;
     }
-    .yt-inline-actions { display: flex; gap: 6px; }
+
+    .yt-inline-actions {
+      display: flex;
+      gap: 6px;
+    }
+
     .yt-inline-btn {
-      background: var(--surface-elevated); color: var(--gold-bright);
-      border: 1px solid var(--gold-line); border-radius: 10px; padding: 6px 12px;
-      font-size: 11.5px; font-weight: 700; cursor: pointer; white-space: nowrap; flex-shrink: 0;
+      background: var(--surface-elevated);
+      color: var(--gold-bright);
+      border: 1px solid var(--gold-line);
+      border-radius: 10px;
+      padding: 6px 12px;
+      font-size: 11.5px;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+      flex-shrink: 0;
     }
-    .yt-inline-btn:active { transform: scale(0.96); }
+
+    .yt-inline-btn:active {
+      transform: scale(0.96);
+    }
+
     .yt-inline-btn.danger-btn {
-      color: var(--danger); border-color: rgba(226, 109, 109, 0.35);
+      color: var(--danger);
+      border-color: rgba(226, 109, 109, 0.35);
       background: rgba(226, 109, 109, 0.1);
     }
-    .yt-inline-frame { flex: 1; width: 100%; border: none; background: #ffffff; }
 
-    .disclaimer-title { display: inline-block; color: var(--gold-bright); font-weight: 900; margin-left: 6px; }
+    .yt-stage {
+      position: relative;
+      flex: 1;
+      width: 100%;
+      height: 100%;
+      background: #09130e;
+    }
+
+    .yt-inline-frame {
+      width: 100%;
+      height: 100%;
+      border: none;
+      background: #ffffff;
+      display: block;
+    }
+
+    .disclaimer-title {
+      display: inline-block;
+      color: var(--gold-bright);
+      font-weight: 900;
+      margin-left: 6px;
+    }
+
+    /* نافذة صيغ التحميل الفعلية من قلب الفيديو */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(3, 8, 5, 0.82);
+      display: none;
+      align-items: flex-end;
+      justify-content: center;
+      z-index: 80;
+      padding: 14px;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .format-modal {
+      width: 100%;
+      max-width: 520px;
+      max-height: 86vh;
+      display: flex;
+      flex-direction: column;
+      background: linear-gradient(170deg, #13281e, #09140e);
+      border: 1px solid var(--gold-line);
+      border-radius: 24px;
+      padding: 18px 16px 16px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65);
+    }
+
+    .modal-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 8px;
+      flex-shrink: 0;
+    }
+
+    .modal-title {
+      font-size: 16px;
+      font-weight: 800;
+      color: var(--gold-bright);
+    }
+
+    .modal-close {
+      background: #0e1e16;
+      color: var(--ink-light);
+      border: 1px solid var(--gold-line);
+      border-radius: 10px;
+      padding: 5px 10px;
+      font-size: 12px;
+      cursor: pointer;
+    }
+
+    .modal-video-title {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--ink-light);
+      margin-bottom: 6px;
+      line-height: 1.45;
+    }
+
+    .modal-url {
+      font-size: 11px;
+      color: var(--ink-muted);
+      background: #070e0a;
+      border: 1px solid rgba(214, 178, 94, 0.18);
+      border-radius: 12px;
+      padding: 7px 10px;
+      direction: ltr;
+      text-align: left;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      margin-bottom: 10px;
+      flex-shrink: 0;
+    }
+
+    .modal-scroll {
+      overflow-y: auto;
+      flex: 1;
+      min-height: 80px;
+      padding-left: 2px;
+    }
+
+    .modal-status {
+      padding: 16px 12px;
+      border-radius: 14px;
+      background: rgba(7, 14, 10, 0.85);
+      border: 1px dashed var(--gold-line);
+      font-size: 12.5px;
+      color: var(--gold-bright);
+      text-align: center;
+      line-height: 1.7;
+    }
+
+    .format-section-label {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--gold);
+      margin: 10px 0 6px;
+    }
+
+    .format-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+    }
+
+    .format-chip {
+      background: #0c1a13;
+      color: var(--ink-light);
+      border: 1px solid rgba(214, 178, 94, 0.25);
+      border-radius: 14px;
+      padding: 10px 8px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+
+    .format-chip small {
+      font-size: 10.5px;
+      color: var(--ink-muted);
+      font-weight: 600;
+    }
+
+    .format-chip.selected {
+      background: rgba(214, 178, 94, 0.2);
+      border-color: var(--gold-bright);
+      color: var(--gold-bright);
+    }
+
+    .modal-actions {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 8px;
+      margin-top: 12px;
+      flex-shrink: 0;
+    }
+
+    .modal-primary-btn {
+      background: linear-gradient(135deg, var(--gold-bright), var(--gold));
+      color: #0e1a13;
+      border: none;
+      border-radius: 14px;
+      padding: 13px;
+      font-size: 14px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .modal-primary-btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
 
     /* شاشة تم تحميله */
     #downloads-view {
-      display: none; flex-direction: column; flex: 1; min-height: 0; width: 100%; height: 100%;
-      overflow-y: auto; background: #07110b;
+      display: none;
+      flex-direction: column;
+      flex: 1;
+      min-height: 0;
+      width: 100%;
+      height: 100%;
+      overflow-y: auto;
+      background: #07110b;
     }
-    #downloads-view.active { display: flex; }
+
+    #downloads-view.active {
+      display: flex;
+    }
 
     .dl-topbar {
-      display: flex; align-items: center; justify-content: space-between; gap: 10px;
-      padding: 13px 15px; background: #0b1811;
-      border-bottom: 1px solid rgba(214, 178, 94, 0.14); flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 13px 15px;
+      background: #0b1811;
+      border-bottom: 1px solid rgba(214, 178, 94, 0.14);
+      flex-shrink: 0;
     }
-    .dl-title { font-size: 17px; font-weight: 800; color: #f3ede0; }
-    .dl-subtitle { font-size: 11px; color: var(--ink-muted); margin-top: 2px; }
-    .dl-actions { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
-    .dl-icon-btn {
-      width: 34px; height: 34px; border-radius: 10px; border: 1px solid var(--gold-line);
-      background: #102017; color: var(--gold-bright); display: flex; align-items: center;
-      justify-content: center; cursor: pointer;
-    }
-    .dl-icon-btn.active-filter { background: rgba(214, 178, 94, 0.22); border-color: var(--gold-bright); }
 
-    /* بطاقة مساحة تخزين الجهاز */
+    .dl-title {
+      font-size: 17px;
+      font-weight: 800;
+      color: #f3ede0;
+    }
+
+    .dl-subtitle {
+      font-size: 11px;
+      color: var(--ink-muted);
+      margin-top: 2px;
+    }
+
+    .dl-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .dl-icon-btn {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      border: 1px solid var(--gold-line);
+      background: #102017;
+      color: var(--gold-bright);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+
+    .dl-icon-btn.active-filter {
+      background: rgba(214, 178, 94, 0.22);
+      border-color: var(--gold-bright);
+    }
+
     .storage-box-img {
-      margin: 10px 12px 8px; padding: 13px 14px; border-radius: 14px;
-      background: #0c1911; border: 1px solid rgba(196, 162, 76, 0.35);
-      color: #e6dfd0; flex-shrink: 0;
+      margin: 10px 12px 8px;
+      padding: 13px 14px;
+      border-radius: 14px;
+      background: #0c1911;
+      border: 1px solid rgba(196, 162, 76, 0.35);
+      color: #e6dfd0;
+      flex-shrink: 0;
     }
-    .storage-box-top { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; }
-    .storage-box-title { display: inline-flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 700; color: #efe9dc; }
+
+    .storage-box-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 10px;
+    }
+
+    .storage-box-title {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 14px;
+      font-weight: 700;
+      color: #efe9dc;
+    }
+
     .storage-box-icon {
-      width: 24px; height: 24px; border-radius: 6px; border: 1px solid rgba(196, 162, 76, 0.55);
-      color: #d4af5a; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0;
+      width: 24px;
+      height: 24px;
+      border-radius: 6px;
+      border: 1px solid rgba(196, 162, 76, 0.55);
+      color: #d4af5a;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
     }
-    .storage-box-pct { font-size: 15px; font-weight: 700; color: #d4af5a; direction: ltr; }
-    .storage-box-track { width: 100%; height: 7px; border-radius: 999px; background: rgba(255, 255, 255, 0.12); overflow: hidden; }
+
+    .storage-box-pct {
+      font-size: 15px;
+      font-weight: 700;
+      color: #d4af5a;
+      direction: ltr;
+    }
+
+    .storage-box-track {
+      width: 100%;
+      height: 7px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.12);
+      overflow: hidden;
+    }
+
     .storage-box-fill {
-      width: 71%; height: 100%; border-radius: 999px;
+      width: 71%;
+      height: 100%;
+      border-radius: 999px;
       background: linear-gradient(90deg, #2d7a4f 0%, #6ea862 55%, #d4af5a 100%);
       transition: width 0.35s ease;
     }
+
     .storage-box-meta {
-      margin-top: 9px; display: flex; align-items: center; justify-content: space-between;
-      font-size: 12px; color: #b7c2b9; direction: rtl;
+      margin-top: 9px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 12px;
+      color: #b7c2b9;
+      direction: rtl;
     }
-    .storage-box-meta span { direction: ltr; unicode-bidi: embed; }
+
+    .storage-box-meta span {
+      direction: ltr;
+      unicode-bidi: embed;
+    }
 
     .dl-search-wrap {
-      display: none; padding: 8px 14px; background: rgba(11, 22, 16, 0.96);
-      border-bottom: 1px solid rgba(214, 178, 94, 0.18); flex-shrink: 0;
+      display: none;
+      padding: 8px 14px;
+      background: rgba(11, 22, 16, 0.96);
+      border-bottom: 1px solid rgba(214, 178, 94, 0.18);
+      flex-shrink: 0;
     }
-    .dl-search-wrap.open { display: block; }
+
+    .dl-search-wrap.open {
+      display: block;
+    }
+
     .dl-search-wrap input {
-      width: 100%; padding: 9px 12px; border-radius: 12px; border: 1px solid var(--gold-line);
-      background: #0b1610; color: var(--ink-light); font-size: 13px; outline: none;
+      width: 100%;
+      padding: 9px 12px;
+      border-radius: 12px;
+      border: 1px solid var(--gold-line);
+      background: #0b1610;
+      color: var(--ink-light);
+      font-size: 13px;
+      outline: none;
     }
 
     .dl-filter-strip {
-      display: flex; align-items: center; gap: 7px; padding: 4px 12px 10px;
-      overflow-x: auto; white-space: nowrap; scrollbar-width: none; flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      padding: 4px 12px 10px;
+      overflow-x: auto;
+      white-space: nowrap;
+      scrollbar-width: none;
+      flex-shrink: 0;
     }
-    .dl-filter-strip::-webkit-scrollbar { display: none; }
+
+    .dl-filter-strip::-webkit-scrollbar {
+      display: none;
+    }
+
     .dl-chip {
-      padding: 6px 14px; border-radius: 999px; border: 1px solid rgba(214, 178, 94, 0.28);
-      background: #0d1a12; color: #b7c2b9; font-size: 12px; font-weight: 700;
-      cursor: pointer; flex-shrink: 0;
+      padding: 6px 14px;
+      border-radius: 999px;
+      border: 1px solid rgba(214, 178, 94, 0.28);
+      background: #0d1a12;
+      color: #b7c2b9;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      flex-shrink: 0;
     }
-    .dl-chip.active { background: rgba(214, 178, 94, 0.18); color: #ecd086; border-color: #d6b25e; }
+
+    .dl-chip.active {
+      background: rgba(214, 178, 94, 0.18);
+      color: #ecd086;
+      border-color: #d6b25e;
+    }
 
     .dl-list {
-      flex: 1; min-height: 120px; overflow-y: auto; padding: 8px 12px 16px;
-      display: flex; flex-direction: column; gap: 8px;
-    }
-    .dl-item {
-      display: flex; align-items: center; gap: 11px; padding: 10px; border-radius: 16px;
-      background: linear-gradient(180deg, rgba(18, 36, 28, 0.9), rgba(10, 19, 14, 0.95));
-      border: 1px solid rgba(214, 178, 94, 0.22); cursor: pointer;
-    }
-    .dl-meta { flex: 1; min-width: 0; text-align: right; }
-    .dl-name {
-      font-size: 13px; font-weight: 700; color: var(--ink-light); line-height: 1.45;
-      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
-    }
-    .dl-sub { margin-top: 4px; font-size: 11px; color: var(--ink-muted); display: flex; align-items: center; gap: 6px; }
-    .dl-thumb {
-      width: 68px; height: 50px; border-radius: 11px; border: 1px solid var(--gold-line);
-      background: #0d2318; color: var(--gold-bright); display: flex; align-items: center;
-      justify-content: center; flex-shrink: 0; overflow: hidden;
+      flex: 1;
+      min-height: 120px;
+      overflow-y: auto;
+      padding: 8px 12px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
     }
 
-    .playlist-create-box { display: flex; gap: 8px; margin-bottom: 4px; }
-    .playlist-create-box input {
-      flex: 1; padding: 10px 12px; border-radius: 13px; border: 1px solid var(--gold-line);
-      background: #0c1812; color: var(--ink-light); font-size: 12.5px; outline: none;
+    .dl-item {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      padding: 10px;
+      border-radius: 16px;
+      background: linear-gradient(180deg, rgba(18, 36, 28, 0.9), rgba(10, 19, 14, 0.95));
+      border: 1px solid rgba(214, 178, 94, 0.22);
+      cursor: pointer;
     }
-    .dl-empty { margin: auto; text-align: center; color: #8ea094; font-size: 13px; padding: 24px; line-height: 1.7; }
+
+    .dl-meta {
+      flex: 1;
+      min-width: 0;
+      text-align: right;
+    }
+
+    .dl-name {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--ink-light);
+      line-height: 1.45;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .dl-sub {
+      margin-top: 4px;
+      font-size: 11px;
+      color: var(--ink-muted);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .dl-thumb {
+      width: 68px;
+      height: 50px;
+      border-radius: 11px;
+      border: 1px solid var(--gold-line);
+      background: #0d2318;
+      color: var(--gold-bright);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      overflow: hidden;
+      font-size: 12px;
+      font-weight: 800;
+    }
+
+    .playlist-create-box {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 4px;
+    }
+
+    .playlist-create-box input {
+      flex: 1;
+      padding: 10px 12px;
+      border-radius: 13px;
+      border: 1px solid var(--gold-line);
+      background: #0c1812;
+      color: var(--ink-light);
+      font-size: 12.5px;
+      outline: none;
+    }
+
+    .dl-empty {
+      margin: auto;
+      text-align: center;
+      color: #8ea094;
+      font-size: 13px;
+      padding: 24px;
+      line-height: 1.7;
+    }
 
     .dl-player-bar {
-      display: none; align-items: center; justify-content: space-between; gap: 10px;
-      padding: 8px 12px; background: #0c1c14; border-top: 1px solid var(--gold-line); flex-shrink: 0;
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 8px 12px;
+      background: #0c1c14;
+      border-top: 1px solid var(--gold-line);
+      flex-shrink: 0;
     }
-    .dl-player-bar.open { display: flex; }
+
+    .dl-player-bar.open {
+      display: flex;
+    }
+
     .dl-player-title {
-      flex: 1; font-size: 12px; font-weight: 700; color: var(--gold-bright);
-      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+      flex: 1;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--gold-bright);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
 
     /* تصميم الإعدادات */
     .settings-view {
-      display: none; flex-direction: column; flex: 1; min-height: 0; width: 100%; height: 100%;
-      overflow: hidden; background: radial-gradient(circle at 50% -10%, #173a29 0%, #070d0a 60%);
+      display: none;
+      flex-direction: column;
+      flex: 1;
+      min-height: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: radial-gradient(circle at 50% -10%, #173a29 0%, #070d0a 60%);
     }
-    .settings-view.active { display: flex; }
+
+    .settings-view.active {
+      display: flex;
+    }
+
     .settings-list {
-      flex: 1; min-height: 0; overflow-y: auto; -webkit-overflow-scrolling: touch;
-      padding: 12px 12px 28px; display: block;
+      flex: 1;
+      min-height: 0;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+      padding: 12px 12px 28px;
+      display: block;
     }
+
     .settings-group {
-      border-radius: 20px; border: 1px solid var(--gold-line);
+      border-radius: 20px;
+      border: 1px solid var(--gold-line);
       background: linear-gradient(170deg, rgba(20, 40, 30, 0.96), rgba(9, 18, 13, 0.99));
-      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.32); overflow: hidden; margin-bottom: 14px;
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.32);
+      overflow: hidden;
+      margin-bottom: 14px;
     }
-    .settings-group:last-child { margin-bottom: 0; }
+
+    .settings-group:last-child {
+      margin-bottom: 0;
+    }
+
     .settings-group-head {
-      display: flex; align-items: center; gap: 9px; padding: 11px 14px;
-      font-size: 12.5px; font-weight: 800; color: var(--gold-bright);
-      border-bottom: 1px solid rgba(214, 178, 94, 0.16); background: rgba(8, 16, 12, 0.65);
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      padding: 11px 14px;
+      font-size: 12.5px;
+      font-weight: 800;
+      color: var(--gold-bright);
+      border-bottom: 1px solid rgba(214, 178, 94, 0.16);
+      background: rgba(8, 16, 12, 0.65);
     }
-    .settings-group-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--gold); flex-shrink: 0; }
+
+    .settings-group-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--gold);
+      flex-shrink: 0;
+    }
+
     .settings-row {
-      display: flex; align-items: center; justify-content: space-between; gap: 10px;
-      padding: 13px 14px; border-bottom: 1px solid rgba(214, 178, 94, 0.1);
-      min-height: 62px; position: relative; background: transparent;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 13px 14px;
+      border-bottom: 1px solid rgba(214, 178, 94, 0.1);
+      min-height: 62px;
+      position: relative;
+      background: transparent;
     }
-    .settings-row:last-child { border-bottom: none; }
-    .settings-row.stacked { display: block; }
-    .settings-row-main { display: flex; align-items: center; gap: 11px; flex: 1; min-width: 0; }
+
+    .settings-row:last-child {
+      border-bottom: none;
+    }
+
+    .settings-row.stacked {
+      display: block;
+    }
+
+    .settings-row-main {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      flex: 1;
+      min-width: 0;
+    }
+
     .settings-icon-box {
-      width: 36px; height: 36px; border-radius: 12px; border: 1px solid rgba(214, 178, 94, 0.28);
-      background: rgba(13, 36, 24, 0.92); color: var(--gold-bright);
-      display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+      width: 36px;
+      height: 36px;
+      border-radius: 12px;
+      border: 1px solid rgba(214, 178, 94, 0.28);
+      background: rgba(13, 36, 24, 0.92);
+      color: var(--gold-bright);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
     }
-    .settings-text { flex: 1; min-width: 0; }
-    .settings-label { font-size: 13.5px; font-weight: 700; color: var(--ink-light); line-height: 1.35; }
-    .settings-sub { margin-top: 2px; font-size: 11px; color: var(--ink-muted); line-height: 1.45; }
-    .settings-control-wrap { flex-shrink: 0; display: flex; align-items: center; justify-content: flex-end; }
-    .settings-select, .settings-input {
-      padding: 8px 10px; border-radius: 11px; border: 1px solid var(--gold-line);
-      background: #0a150f; color: var(--gold-bright); font-size: 12px; font-weight: 600;
-      outline: none; font-family: inherit;
-    }
-    .settings-select { max-width: 152px; min-width: 78px; }
-    .settings-input { width: 100%; margin-top: 10px; }
-    .settings-select:focus, .settings-input:focus { border-color: var(--gold-bright); }
 
-    .toggle-switch { position: relative; display: inline-block; width: 48px; height: 26px; flex-shrink: 0; cursor: pointer; }
-    .toggle-switch input { opacity: 0; width: 0; height: 0; position: absolute; }
+    .settings-text {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .settings-label {
+      font-size: 13.5px;
+      font-weight: 700;
+      color: var(--ink-light);
+      line-height: 1.35;
+    }
+
+    .settings-sub {
+      margin-top: 2px;
+      font-size: 11px;
+      color: var(--ink-muted);
+      line-height: 1.45;
+    }
+
+    .settings-control-wrap {
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+    }
+
+    .settings-select,
+    .settings-input {
+      padding: 8px 10px;
+      border-radius: 11px;
+      border: 1px solid var(--gold-line);
+      background: #0a150f;
+      color: var(--gold-bright);
+      font-size: 12px;
+      font-weight: 600;
+      outline: none;
+      font-family: inherit;
+    }
+
+    .settings-select {
+      max-width: 152px;
+      min-width: 78px;
+    }
+
+    .settings-input {
+      width: 100%;
+      margin-top: 10px;
+    }
+
+    .toggle-switch {
+      position: relative;
+      display: inline-block;
+      width: 48px;
+      height: 26px;
+      flex-shrink: 0;
+      cursor: pointer;
+    }
+
+    .toggle-switch input {
+      opacity: 0;
+      width: 0;
+      height: 0;
+      position: absolute;
+    }
+
     .toggle-slider {
-      position: absolute; inset: 0; border-radius: 999px; background: #0a150f;
-      border: 1px solid var(--gold-line); transition: background 0.2s ease, border-color 0.2s ease;
+      position: absolute;
+      inset: 0;
+      border-radius: 999px;
+      background: #0a150f;
+      border: 1px solid var(--gold-line);
+      transition: background 0.2s ease, border-color 0.2s ease;
     }
-    .toggle-slider::before {
-      content: ""; position: absolute; width: 18px; height: 18px; top: 3px; right: 3px;
-      border-radius: 50%; background: var(--ink-muted); transition: transform 0.2s ease, background 0.2s ease;
-    }
-    .toggle-switch input:checked + .toggle-slider { background: rgba(214, 178, 94, 0.24); border-color: var(--gold-bright); }
-    .toggle-switch input:checked + .toggle-slider::before { transform: translateX(-22px); background: var(--gold-bright); }
 
-    /* 4) المتصفح الداخلي */
-    #browser-screen { background: var(--bg-obsidian); z-index: 30; }
+    .toggle-slider::before {
+      content: "";
+      position: absolute;
+      width: 18px;
+      height: 18px;
+      top: 3px;
+      right: 3px;
+      border-radius: 50%;
+      background: var(--ink-muted);
+      transition: transform 0.2s ease, background 0.2s ease;
+    }
+
+    .toggle-switch input:checked + .toggle-slider {
+      background: rgba(214, 178, 94, 0.24);
+      border-color: var(--gold-bright);
+    }
+
+    .toggle-switch input:checked + .toggle-slider::before {
+      transform: translateX(-22px);
+      background: var(--gold-bright);
+    }
+
+    /* 3) شاشة التصفح المدمجة (بدون خروج لتطبيقات خارجية) */
+    #browser-screen {
+      background: var(--bg-obsidian);
+      z-index: 30;
+    }
+
     .browser-bar {
-      display: flex; align-items: center; gap: 8px; padding: 10px 12px;
-      background: #0b1610; border-bottom: 1px solid var(--gold-line);
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      padding: 10px 12px;
+      background: #0b1610;
+      border-bottom: 1px solid var(--gold-line);
     }
+
     .browser-btn {
-      background: var(--surface-elevated); color: var(--gold-bright);
-      border: 1px solid var(--gold-line); border-radius: 11px; padding: 7px 12px;
-      font-size: 12px; font-weight: 600; cursor: pointer;
+      background: var(--surface-elevated);
+      color: var(--gold-bright);
+      border: 1px solid var(--gold-line);
+      border-radius: 11px;
+      padding: 7px 11px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
     }
+
     .browser-url {
-      flex: 1; background: #070e0a; border: 1px solid rgba(214, 178, 94, 0.18);
-      color: var(--ink-muted); border-radius: 11px; padding: 7px 11px; font-size: 11px;
-      direction: ltr; text-align: left; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+      flex: 1;
+      background: #070e0a;
+      border: 1px solid rgba(214, 178, 94, 0.18);
+      color: var(--ink-muted);
+      border-radius: 11px;
+      padding: 7px 11px;
+      font-size: 11px;
+      direction: ltr;
+      text-align: left;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
-    .browser-frame { flex: 1; width: 100%; border: none; background: #ffffff; }
+
+    .browser-stage {
+      position: relative;
+      flex: 1;
+      width: 100%;
+      height: 100%;
+      background: #09130e;
+    }
+
+    .browser-frame {
+      width: 100%;
+      height: 100%;
+      border: none;
+      background: #ffffff;
+      display: block;
+    }
+
+    .browser-fallback {
+      position: absolute;
+      inset: 0;
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      padding: 24px;
+      text-align: center;
+      background: radial-gradient(circle at 50% 20%, #153123 0%, #070d0a 75%);
+    }
+
+    .browser-fallback.show {
+      display: flex;
+    }
+
+    .browser-fallback-card {
+      width: 100%;
+      max-width: 390px;
+      padding: 22px 18px;
+      border-radius: 22px;
+      border: 1px solid var(--gold-line);
+      background: rgba(12, 24, 18, 0.92);
+    }
+
+    .browser-fallback-title {
+      font-size: 16px;
+      font-weight: 800;
+      color: var(--gold-bright);
+      margin-bottom: 8px;
+    }
+
+    .browser-fallback-text {
+      font-size: 12.5px;
+      color: var(--ink-muted);
+      line-height: 1.7;
+      margin-bottom: 14px;
+    }
+
+    .browser-fallback-actions {
+      display: flex;
+      gap: 8px;
+      justify-content: center;
+      flex-wrap: wrap;
+    }
 
     /* الشريط السفلي */
     .bottom-nav {
-      position: relative; z-index: 5; display: grid; grid-template-columns: repeat(3, 1fr);
-      background: #09140e; border-top: 1px solid rgba(214, 178, 94, 0.16);
-      padding: 8px 0 10px; flex-shrink: 0;
+      position: relative;
+      z-index: 5;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      background: #09140e;
+      border-top: 1px solid rgba(214, 178, 94, 0.16);
+      padding: 8px 0 10px;
+      flex-shrink: 0;
     }
+
     .nav-btn {
-      background: transparent; border: none; color: var(--ink-muted);
-      display: flex; flex-direction: column; align-items: center; gap: 4px;
-      font-size: 11px; cursor: pointer;
+      background: transparent;
+      border: none;
+      color: var(--ink-muted);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      font-size: 11px;
+      cursor: pointer;
     }
-    .nav-btn.active { color: var(--gold-bright); font-weight: 700; }
+
+    .nav-btn.active {
+      color: var(--gold-bright);
+      font-weight: 700;
+    }
 
     .toast {
-      position: fixed; bottom: 72px; left: 50%;
+      position: fixed;
+      bottom: 72px;
+      left: 50%;
       transform: translateX(-50%) translateY(14px);
-      background: #0e1e16; color: var(--gold-bright); border: 1px solid var(--gold);
-      padding: 9px 16px; border-radius: 999px; font-size: 12px; font-weight: 700;
-      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.45); opacity: 0; pointer-events: none;
-      transition: opacity 0.2s ease, transform 0.2s ease; z-index: 120; white-space: nowrap;
+      background: #0e1e16;
+      color: var(--gold-bright);
+      border: 1px solid var(--gold);
+      padding: 9px 16px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.45);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+      z-index: 120;
+      white-space: nowrap;
     }
-    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
   </style>
 </head>
 <body>
@@ -430,7 +1386,7 @@
     </div>
   </section>
 
-  <!-- 3) الواجهة الرئيسية -->
+  <!-- 2) الواجهة الرئيسية -->
   <section id="home-screen" class="screen">
     <div class="andalus-pattern dark-subtle"></div>
 
@@ -445,14 +1401,14 @@
           </span>
           <span>SyrTube</span>
         </div>
+        <div id="service-status-pill" class="status-pill">جاهز</div>
       </div>
       <div class="top-tabs">
         <button class="top-tab active" data-tab="search" type="button">
           <svg class="svg-stroke" style="width:16px;height:16px;" viewBox="0 0 24 24">
-            <circle cx="11" cy="11" r="7"></circle>
-            <line x1="16.5" y1="16.5" x2="21" y2="21"></line>
+            <path d="M12 4v12m0 0-4-4m4 4 4-4M4 19h16"></path>
           </svg>
-          <span>بحث</span>
+          <span>تحميل</span>
         </button>
         <button class="top-tab" data-tab="youtube" type="button">
           <svg class="svg-icon" style="width:17px;height:17px;" viewBox="0 0 24 24">
@@ -470,18 +1426,16 @@
           <div class="hero-divider"></div>
         </div>
 
-        <form class="search-box" id="search-form">
-          <button class="search-btn" type="submit" aria-label="بحث">
+        <form class="search-box" id="link-form" novalidate>
+          <button class="search-btn" type="submit" aria-label="جلب الصيغ">
             <svg class="svg-stroke" viewBox="0 0 24 24">
-              <circle cx="11" cy="11" r="7"></circle>
-              <line x1="16.5" y1="16.5" x2="21" y2="21"></line>
+              <path d="M12 4v12m0 0-4-4m4 4 4-4M4 19h16"></path>
             </svg>
           </button>
-          <input id="search-input" type="search" placeholder="ابحث عن مقطع أو الصق رابطاً...">
+          <input id="link-input" type="text" inputmode="url" placeholder="الصق رابط المقطع هنا لجلب صيغه...">
+          <button id="clear-link-btn" class="clear-input-btn" type="button" aria-label="مسح الرابط" title="مسح">×</button>
         </form>
-
-        <!-- قائمة الصيغ المتاحة (تظهر عند البحث/لصق الرابط) -->
-        <div id="formats-container" style="display:none; margin-top:14px; flex-direction:column; gap:8px;"></div>
+        <div id="link-hint" class="input-hint">مخصصة للروابط فقط — يتم جلب الصيغ المتوفرة داخل الفيديو تلقائياً.</div>
 
         <div class="section-head"><span>المقترحات</span></div>
 
@@ -538,15 +1492,26 @@
                 <polyline points="21 3 21 9 15 9"></polyline>
               </svg>
             </button>
-            <button id="yt-back-home" class="yt-inline-btn" type="button" aria-label="بحث" title="بحث">
+            <button id="yt-back-home" class="yt-inline-btn" type="button" aria-label="تحميل" title="تحميل">
               <svg class="svg-stroke" style="width:16px;height:16px;" viewBox="0 0 24 24">
-                <circle cx="11" cy="11" r="7"></circle>
-                <line x1="16.5" y1="16.5" x2="21" y2="21"></line>
+                <path d="M12 4v12m0 0-4-4m4 4 4-4M4 19h16"></path>
               </svg>
             </button>
           </div>
         </div>
-        <iframe id="yt-inline-frame" class="yt-inline-frame" src="about:blank" allow="autoplay; fullscreen; encrypted-media; picture-in-picture" allowfullscreen></iframe>
+        <div class="yt-stage">
+          <iframe id="yt-inline-frame" class="yt-inline-frame" src="about:blank" sandbox="allow-scripts allow-same-origin allow-forms allow-popups allow-presentation" allow="autoplay; fullscreen; encrypted-media; picture-in-picture" allowfullscreen></iframe>
+          <div id="yt-fallback" class="browser-fallback">
+            <div class="browser-fallback-card">
+              <div class="browser-fallback-title">تعذّر عرض صفحة YouTube مباشرة هنا</div>
+              <div class="browser-fallback-text">الموقع يمنع العرض داخل الإطار في هذا الوضع، ويمكنك إعادة المحاولة أو استخراج صيغ المقطع مباشرة داخل SyrTube.</div>
+              <div class="browser-fallback-actions">
+                <button id="yt-fallback-retry" class="yt-inline-btn" type="button">إعادة المحاولة</button>
+                <button id="yt-fallback-formats" class="yt-inline-btn" type="button">جلب الصيغ</button>
+              </div>
+            </div>
+          </div>
+        </div>
       </div>
 
       <!-- قسم التشغيل: تم تحميله -->
@@ -718,6 +1683,22 @@
               <input id="set-path" type="text" class="settings-input" dir="ltr">
             </div>
 
+            <div class="settings-row stacked">
+              <div class="settings-row-main">
+                <div class="settings-icon-box">
+                  <svg class="svg-stroke" style="width:18px;height:18px;" viewBox="0 0 24 24">
+                    <rect x="3" y="4" width="18" height="6" rx="2"></rect>
+                    <rect x="3" y="14" width="18" height="6" rx="2"></rect>
+                  </svg>
+                </div>
+                <div class="settings-text">
+                  <div class="settings-label">عنوان الاتصال</div>
+                  <div class="settings-sub">عنوان المعالجة المحلي للتطبيق</div>
+                </div>
+              </div>
+              <input id="set-endpoint" type="text" class="settings-input" dir="ltr">
+            </div>
+
             <div class="settings-row">
               <div class="settings-row-main">
                 <div class="settings-icon-box">
@@ -809,7 +1790,7 @@
     </nav>
   </section>
 
-  <!-- 4) المتصفح الداخلي -->
+  <!-- 3) شاشة التصفح المدمجة -->
   <section id="browser-screen" class="screen">
     <div class="browser-bar">
       <button id="browser-back" class="browser-btn" type="button">رجوع</button>
@@ -817,8 +1798,41 @@
       <button id="browser-download" class="browser-btn" type="button">تحميل</button>
       <button id="browser-close" class="browser-btn" type="button">إغلاق</button>
     </div>
-    <iframe id="browser-frame" class="browser-frame" src="about:blank" allow="autoplay; fullscreen; encrypted-media; picture-in-picture" allowfullscreen></iframe>
+    <div class="browser-stage">
+      <iframe id="browser-frame" class="browser-frame" src="about:blank" sandbox="allow-scripts allow-same-origin allow-forms allow-popups allow-presentation" allow="autoplay; fullscreen; encrypted-media; picture-in-picture" allowfullscreen></iframe>
+      <div id="browser-fallback" class="browser-fallback">
+        <div class="browser-fallback-card">
+          <div class="browser-fallback-title">العرض المباشر غير متاح هنا</div>
+          <div class="browser-fallback-text">هذا الموقع يمنع الفتح المباشر داخل الإطار، لكن يمكنك استخراج صيغه مباشرة داخل SyrTube دون مغادرة التطبيق.</div>
+          <div class="browser-fallback-actions">
+            <button id="fallback-formats-btn" class="yt-inline-btn" type="button">جلب الصيغ</button>
+          </div>
+        </div>
+      </div>
+    </div>
   </section>
+
+  <!-- نافذة الصيغ الفعلية من قلب الفيديو -->
+  <div id="format-modal-backdrop" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="format-modal-title">
+    <div class="format-modal">
+      <div class="modal-head">
+        <div id="format-modal-title" class="modal-title">الصيغ المتوفرة في الفيديو</div>
+        <button id="format-modal-close" class="modal-close" type="button">إغلاق</button>
+      </div>
+      <div id="format-video-title" class="modal-video-title"></div>
+      <div id="format-modal-url" class="modal-url"></div>
+
+      <div id="format-modal-scroll" class="modal-scroll">
+        <div id="format-status" class="modal-status">جاري فحص الفيديو وجلب الصيغ المتوفرة...</div>
+        <div id="format-dynamic-body"></div>
+      </div>
+
+      <div class="modal-actions">
+        <button id="format-retry-btn" class="yt-inline-btn" type="button">إعادة الفحص</button>
+        <button id="format-start-btn" class="modal-primary-btn" type="button" disabled>بدء التحميل</button>
+      </div>
+    </div>
+  </div>
 
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
@@ -826,7 +1840,8 @@
     (function () {
       var PLAYLISTS_KEY = "syrtube_playlists_v1";
       var SETTINGS_KEY = "syrtube_settings_v1";
-      var API_BASE = "http://127.0.0.1:8787";
+      var QUEUE_KEY = "syrtube_download_queue_v1";
+      var YT_URL = "https://m.youtube.com/";
 
       var splashEl = document.getElementById("splash-screen");
       var homeEl = document.getElementById("home-screen");
@@ -836,24 +1851,47 @@
       var homeBodyEl = document.getElementById("home-body");
       var searchViewEl = document.getElementById("search-view");
       var ytPanelEl = document.getElementById("panel-youtube");
+      var ytFrameEl = document.getElementById("yt-inline-frame");
+      var ytFallbackEl = document.getElementById("yt-fallback");
       var downloadsViewEl = document.getElementById("downloads-view");
       var settingsViewEl = document.getElementById("settings-view");
-      var formatsContainer = document.getElementById("formats-container");
 
       var frameEl = document.getElementById("browser-frame");
+      var fallbackEl = document.getElementById("browser-fallback");
       var urlBarEl = document.getElementById("browser-url");
 
+      var linkInputEl = document.getElementById("link-input");
+      var clearLinkBtn = document.getElementById("clear-link-btn");
+      var linkHintEl = document.getElementById("link-hint");
+      var statusPillEl = document.getElementById("service-status-pill");
+
+      var modalBackdropEl = document.getElementById("format-modal-backdrop");
+      var modalVideoTitleEl = document.getElementById("format-video-title");
+      var modalUrlEl = document.getElementById("format-modal-url");
+      var formatStatusEl = document.getElementById("format-status");
+      var formatDynamicEl = document.getElementById("format-dynamic-body");
+      var formatStartBtn = document.getElementById("format-start-btn");
+
+      var activeLink = "";
+      var activeVideoTitle = "";
+      var selectedFormat = null;
       var dlFilter = "all";
       var dlQuery = "";
       var playlistsData = [];
       var toastTimer = null;
       var browserHistory = [];
+      var ytLoaded = false;
+      var ytLoadTimer = null;
+      var currentBrowserUrl = "";
+      var currentYtUrl = YT_URL;
+      var homeEntered = false;
 
       var defaultSettings = {
         lang: "ar-SY",
         safe: false,
         player: "internal",
         path: "/storage/emulated/0/SyrTube/download/",
+        endpoint: "http://127.0.0.1:8765",
         max: "infinity",
         wifi: false
       };
@@ -866,14 +1904,69 @@
         if (toastTimer) clearTimeout(toastTimer);
         toastTimer = setTimeout(function () {
           el.classList.remove("show");
-        }, 2200);
+        }, 2300);
       }
 
       function safeGetStorage(key) {
         try { return localStorage.getItem(key); } catch (e) { return null; }
       }
+
       function safeSetStorage(key, val) {
         try { localStorage.setItem(key, val); } catch (e) {}
+      }
+
+      function escapeHtml(str) {
+        return String(str || "")
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;");
+      }
+
+      function syncClearLinkBtn() {
+        if (!clearLinkBtn || !linkInputEl) return;
+        clearLinkBtn.classList.toggle("visible", linkInputEl.value.trim().length > 0);
+      }
+
+      function isValidMediaUrl(val) {
+        var trimmed = (val || "").trim();
+        if (!trimmed) return false;
+        if (/^https?:\/\/[^\s]+$/i.test(trimmed)) return true;
+        if (/^(m\.|www\.)?(youtube\.com|youtu\.be|facebook\.com|fb\.watch|tiktok\.com|vm\.tiktok\.com|instagram\.com)\/[^\s]+$/i.test(trimmed)) {
+          return true;
+        }
+        return false;
+      }
+
+      function normalizeUrl(val) {
+        var trimmed = (val || "").trim();
+        if (/^https?:\/\//i.test(trimmed)) return trimmed;
+        return "https://" + trimmed;
+      }
+
+      function setLinkHint(msg, isError) {
+        if (!linkHintEl) return;
+        linkHintEl.textContent = msg;
+        linkHintEl.className = isError ? "input-hint error" : "input-hint";
+      }
+
+      function getEndpointBase() {
+        var s = (currentSettings && currentSettings.endpoint ? currentSettings.endpoint : defaultSettings.endpoint).trim();
+        return s.replace(/\/+$/, "");
+      }
+
+      function checkServiceHealth() {
+        if (!statusPillEl || !window.fetch) return;
+        fetch(getEndpointBase() + "/health")
+          .then(function (r) { return r.ok ? r.json() : Promise.reject(); })
+          .then(function () {
+            statusPillEl.textContent = "جاهز";
+            statusPillEl.className = "status-pill online";
+          })
+          .catch(function () {
+            statusPillEl.textContent = "غير متصل";
+            statusPillEl.className = "status-pill offline";
+          });
       }
 
       function fmtGB(bytes) {
@@ -903,7 +1996,6 @@
             var info = JSON.parse(window.AndroidBridge.getStorageInfo());
             if (info && info.total > 0) {
               setStorageUI(info.total, info.free);
-              return;
             }
           } catch (e) {}
         }
@@ -936,23 +2028,35 @@
         var raw = safeGetStorage(SETTINGS_KEY);
         if (!raw) {
           return {
-            lang: defaultSettings.lang, safe: defaultSettings.safe,
-            player: defaultSettings.player, path: defaultSettings.path,
-            max: "infinity", wifi: defaultSettings.wifi
+            lang: defaultSettings.lang,
+            safe: defaultSettings.safe,
+            player: defaultSettings.player,
+            path: defaultSettings.path,
+            endpoint: defaultSettings.endpoint,
+            max: "infinity",
+            wifi: defaultSettings.wifi
           };
         }
         try {
           var p = JSON.parse(raw) || {};
           return {
-            lang: p.lang || defaultSettings.lang, safe: !!p.safe,
-            player: p.player || defaultSettings.player, path: p.path || defaultSettings.path,
-            max: "infinity", wifi: !!p.wifi
+            lang: p.lang || defaultSettings.lang,
+            safe: !!p.safe,
+            player: p.player || defaultSettings.player,
+            path: p.path || defaultSettings.path,
+            endpoint: p.endpoint || p.server || defaultSettings.endpoint,
+            max: "infinity",
+            wifi: !!p.wifi
           };
         } catch (e) {
           return {
-            lang: defaultSettings.lang, safe: defaultSettings.safe,
-            player: defaultSettings.player, path: defaultSettings.path,
-            max: "infinity", wifi: defaultSettings.wifi
+            lang: defaultSettings.lang,
+            safe: defaultSettings.safe,
+            player: defaultSettings.player,
+            path: defaultSettings.path,
+            endpoint: defaultSettings.endpoint,
+            max: "infinity",
+            wifi: defaultSettings.wifi
           };
         }
       }
@@ -964,6 +2068,7 @@
         document.getElementById("set-safe").checked = currentSettings.safe;
         document.getElementById("set-player").value = currentSettings.player;
         document.getElementById("set-path").value = currentSettings.path;
+        document.getElementById("set-endpoint").value = currentSettings.endpoint;
         document.getElementById("set-max").value = currentSettings.max || "infinity";
         document.getElementById("set-wifi").checked = currentSettings.wifi;
         document.documentElement.lang = currentSettings.lang === "en" ? "en" : "ar";
@@ -976,12 +2081,14 @@
           safe: document.getElementById("set-safe").checked,
           player: document.getElementById("set-player").value,
           path: document.getElementById("set-path").value.trim() || defaultSettings.path,
+          endpoint: document.getElementById("set-endpoint").value.trim() || defaultSettings.endpoint,
           max: "infinity",
           wifi: document.getElementById("set-wifi").checked
         };
         safeSetStorage(SETTINGS_KEY, JSON.stringify(currentSettings));
         applySettingsToUI();
         updateStorageInfo();
+        checkServiceHealth();
         showToast("تم حفظ الإعدادات");
       }
 
@@ -1004,6 +2111,18 @@
       }
 
       playlistsData = loadPlaylists();
+
+      function loadQueue() {
+        var raw = safeGetStorage(QUEUE_KEY);
+        if (!raw) return [];
+        try { return JSON.parse(raw) || []; } catch (e) { return []; }
+      }
+
+      function saveQueueItem(payload) {
+        var q = loadQueue();
+        q.unshift(payload);
+        safeSetStorage(QUEUE_KEY, JSON.stringify(q.slice(0, 50)));
+      }
 
       function renderDownloadsList() {
         var listEl = document.getElementById("dl-list");
@@ -1038,126 +2157,235 @@
             item.className = "dl-item";
             item.innerHTML =
               '<div class="dl-thumb"><svg class="svg-stroke" viewBox="0 0 24 24"><path d="M4 6h16M4 12h10M4 18h10M18 14v6l4-3-4-3z"></path></svg></div>' +
-              '<div class="dl-meta"><div class="dl-name">' + pl.name + '</div><div class="dl-sub">' + pl.count + ' عنصر</div></div>';
+              '<div class="dl-meta"><div class="dl-name">' + escapeHtml(pl.name) + '</div><div class="dl-sub">' + pl.count + ' عنصر</div></div>';
             listEl.appendChild(item);
           }
           return;
         }
 
-        var empty = document.createElement("div");
-        empty.className = "dl-empty";
-        empty.textContent = "لا توجد ملفات محملة بعد.";
-        listEl.appendChild(empty);
+        var queue = loadQueue().filter(function (entry) {
+          if (dlFilter !== "all" && entry.kind !== dlFilter) return false;
+          var hay = ((entry.title || "") + " " + (entry.url || "")).toLowerCase();
+          if (dlQuery && hay.indexOf(dlQuery) === -1) return false;
+          return true;
+        });
+
+        if (!queue.length) {
+          var empty = document.createElement("div");
+          empty.className = "dl-empty";
+          empty.textContent = "لا توجد ملفات محملة بعد.";
+          listEl.appendChild(empty);
+          return;
+        }
+
+        for (var j = 0; j < queue.length; j++) {
+          var row = queue[j];
+          var el = document.createElement("div");
+          el.className = "dl-item";
+          el.innerHTML =
+            '<div class="dl-thumb">' + (row.kind === "audio" ? "MP3" : "MP4") + '</div>' +
+            '<div class="dl-meta"><div class="dl-name">' + escapeHtml(row.title || row.url) + '</div><div class="dl-sub">' + escapeHtml(row.formatLabel) + ' • ' + escapeHtml(row.status) + '</div></div>';
+          listEl.appendChild(el);
+        }
       }
 
       function showScreen(el) {
         var screens = document.querySelectorAll(".screen");
         for (var i = 0; i < screens.length; i++) screens[i].classList.remove("active");
-        el.classList.add("active");
+        if (el) el.classList.add("active");
       }
 
-      // جلب الصيغ المتاحة من خادم Termux المحلي بدون فتح أي صفحة ويب
-      function fetchFormats(query) {
-        if (!query) {
-          showToast("الصق رابط الفيديو أو اكتب اسمه");
+      function enterHome() {
+        if (homeEntered && splashEl && !splashEl.classList.contains("active")) return;
+        homeEntered = true;
+        try {
+          if (splashEl) splashEl.classList.remove("active");
+          if (homeEl) showScreen(homeEl);
+        } catch (e) {
+          if (splashEl) splashEl.style.display = "none";
+          if (homeEl) homeEl.style.display = "flex";
+        }
+      }
+
+      function extractYouTubeId(url) {
+        if (!url) return null;
+        var m = url.match(/(?:youtu\.be\/|youtube\.com\/(?:watch\?[^#]*v=|embed\/|shorts\/|live\/)|m\.youtube\.com\/watch\?[^#]*v=)([a-zA-Z0-9_-]{11})/i);
+        return (m && m[1]) ? m[1] : null;
+      }
+
+      function toYouTubeEmbed(url) {
+        var id = extractYouTubeId(url);
+        if (!id) return null;
+        return "https://www.youtube.com/embed/" + id + "?playsinline=1&rel=0&modestbranding=1";
+      }
+
+      function isStrictEmbedBlocked(url) {
+        if (!url) return false;
+        var lower = url.toLowerCase();
+        if (lower.indexOf("youtube.com/embed/") !== -1 || lower.indexOf("youtube-nocookie.com/embed/") !== -1) {
+          return false;
+        }
+        return (
+          lower.indexOf("facebook.com") !== -1 ||
+          lower.indexOf("fb.watch") !== -1 ||
+          lower.indexOf("tiktok.com") !== -1 ||
+          lower.indexOf("instagram.com") !== -1
+        );
+      }
+
+      function loadYouTubeHome() {
+        ytLoaded = true;
+        currentYtUrl = YT_URL;
+
+        if (window.AndroidBridge && typeof window.AndroidBridge.openInternalWebView === "function") {
+          window.AndroidBridge.openInternalWebView(YT_URL);
           return;
         }
 
-        formatsContainer.style.display = "flex";
-        formatsContainer.innerHTML =
-          '<div class="dl-item" style="cursor:default;">' +
-            '<div class="dl-thumb"><svg class="svg-stroke" viewBox="0 0 24 24"><path d="M12 4v12m0 0-4-4m4 4 4-4M4 19h16"></path></svg></div>' +
-            '<div class="dl-meta"><div class="dl-name">جاري جلب الصيغ المتاحة...</div><div class="dl-sub">يتم استخراج الجودات عبر Termux</div></div>' +
-          '</div>';
-
-        var api = API_BASE + "/formats?url=" + encodeURIComponent(query);
-
-        fetch(api)
-          .then(function (r) { return r.json(); })
-          .then(function (data) {
-            if (!data || !data.ok) {
-              throw new Error((data && data.error) || "تعذر جلب الصيغ");
+        if (ytFallbackEl) ytFallbackEl.classList.remove("show");
+        ytFrameEl.src = YT_URL;
+        if (ytLoadTimer) clearTimeout(ytLoadTimer);
+        ytLoadTimer = setTimeout(function () {
+          try {
+            var doc = ytFrameEl.contentDocument;
+            if (doc && doc.body && doc.body.innerHTML.trim() === "") {
+              if (ytFallbackEl) ytFallbackEl.classList.add("show");
             }
-            renderFormats(data, query);
-          })
-          .catch(function (err) {
-            formatsContainer.innerHTML =
-              '<div class="dl-item" style="cursor:default;">' +
-                '<div class="dl-meta"><div class="dl-name">تعذر الاتصال بخادم Termux</div>' +
-                '<div class="dl-sub">تأكد من تشغيل: python ~/syrtube_server.py</div></div>' +
-                '<button id="retry-formats-btn" class="yt-inline-btn" type="button">إعادة</button>' +
-              '</div>';
-            var retryBtn = document.getElementById("retry-formats-btn");
-            if (retryBtn) retryBtn.onclick = function () { fetchFormats(query); };
-            showToast(err.message || "خادم Termux غير مشغل");
-          });
+          } catch (e) {}
+        }, 3500);
       }
 
-      function renderFormats(data, query) {
-        var html = "";
+      function openInApp(url) {
+        var target = normalizeUrl(url);
+        currentBrowserUrl = target;
+        urlBarEl.textContent = target;
 
-        // بطاقة معلومات الفيديو
-        html += '<div class="dl-item" style="cursor:default;">';
-        if (data.thumbnail) {
-          html += '<div class="dl-thumb" style="width:82px;height:60px;"><img src="' + data.thumbnail + '" style="width:100%;height:100%;object-fit:cover;" alt=""></div>';
-        } else {
-          html += '<div class="dl-thumb"><svg class="svg-stroke" viewBox="0 0 24 24"><polygon points="10,9 15.5,12 10,15" fill="currentColor" stroke="none"></polygon></svg></div>';
+        if (window.AndroidBridge && typeof window.AndroidBridge.openInternalWebView === "function") {
+          window.AndroidBridge.openInternalWebView(target);
+          return;
         }
-        html += '<div class="dl-meta">';
-        html += '<div class="dl-name">' + (data.title || query) + '</div>';
-        var subParts = [];
-        if (data.uploader) subParts.push(data.uploader);
-        if (data.duration) subParts.push(data.duration);
-        subParts.push("اختر الصيغة للتحميل");
-        html += '<div class="dl-sub">' + subParts.join(" • ") + '</div>';
-        html += '</div></div>';
 
-        var formats = data.formats || [];
-        for (var i = 0; i < formats.length; i++) {
-          var f = formats[i];
-          html += '<div class="dl-item" style="cursor:default;">';
-          html += '<div class="dl-thumb"><span style="font-size:12px;font-weight:800;">' + f.short + '</span></div>';
-          html += '<div class="dl-meta"><div class="dl-name">' + f.label + '</div><div class="dl-sub">' + f.desc + '</div></div>';
-          html += '<button class="yt-inline-btn fmt-dl-btn" data-fmt="' + f.id + '" type="button">تحميل</button>';
+        var embedUrl = toYouTubeEmbed(target);
+        if (embedUrl) {
+          currentYtUrl = target;
+          browserHistory.push({ url: target, src: embedUrl, blocked: false });
+          fallbackEl.classList.remove("show");
+          frameEl.src = embedUrl;
+          showScreen(browserEl);
+          return;
+        }
+
+        if (isStrictEmbedBlocked(target)) {
+          browserHistory.push({ url: target, src: "about:blank", blocked: true });
+          frameEl.src = "about:blank";
+          fallbackEl.classList.add("show");
+          showScreen(browserEl);
+          return;
+        }
+
+        browserHistory.push({ url: target, src: target, blocked: false });
+        fallbackEl.classList.remove("show");
+        frameEl.src = target;
+        showScreen(browserEl);
+      }
+
+      function renderDynamicFormats(data) {
+        var videos = (data && Array.isArray(data.video_formats)) ? data.video_formats : [];
+        activeVideoTitle = (data && data.title) ? data.title : activeLink;
+        modalVideoTitleEl.textContent = activeVideoTitle;
+        formatStatusEl.style.display = "none";
+
+        var html = "";
+        if (videos.length) {
+          html += '<div class="format-section-label">فيديو (الجودات المتوفرة في المقطع)</div><div class="format-grid">';
+          for (var i = 0; i < videos.length; i++) {
+            var vf = videos[i];
+            var sel = i === 0 ? " selected" : "";
+            var sizePart = vf.filesize ? (" • " + vf.filesize) : "";
+            html += '<button class="format-chip' + sel + '" data-format-id="' + escapeHtml(vf.format_id) + '" data-kind="video" data-label="' + escapeHtml(vf.label) + '" type="button">' +
+              '<span>' + escapeHtml(vf.label) + '</span>' +
+              '<small>' + escapeHtml((vf.ext || "MP4").toUpperCase() + sizePart) + '</small>' +
+            '</button>';
+          }
           html += '</div>';
         }
 
-        formatsContainer.innerHTML = html;
+        html += '<div class="format-section-label">صوت فقط (MP3)</div><div class="format-grid">';
+        var mp3Sel = videos.length === 0 ? " selected" : "";
+        html += '<button class="format-chip' + mp3Sel + '" data-format-id="mp3" data-kind="audio" data-label="MP3 صوت" type="button">' +
+          '<span>MP3 صوت</span><small>تحويل صوتي MP3</small></button>';
+        html += '</div>';
 
-        var btns = formatsContainer.querySelectorAll(".fmt-dl-btn");
-        for (var b = 0; b < btns.length; b++) {
-          (function (btn) {
-            btn.onclick = function () {
-              var fmt = btn.getAttribute("data-fmt");
-              startDownload(query, fmt, btn);
+        formatDynamicEl.innerHTML = html;
+
+        var chips = formatDynamicEl.querySelectorAll(".format-chip");
+        for (var c = 0; c < chips.length; c++) {
+          (function (chip) {
+            chip.onclick = function () {
+              for (var k = 0; k < chips.length; k++) chips[k].classList.remove("selected");
+              chip.classList.add("selected");
+              selectedFormat = {
+                formatId: chip.getAttribute("data-format-id"),
+                kind: chip.getAttribute("data-kind"),
+                label: chip.getAttribute("data-label")
+              };
             };
-          })(btns[b]);
+          })(chips[c]);
+        }
+
+        if (chips.length) {
+          var first = chips[0];
+          selectedFormat = {
+            formatId: first.getAttribute("data-format-id"),
+            kind: first.getAttribute("data-kind"),
+            label: first.getAttribute("data-label")
+          };
+          formatStartBtn.disabled = false;
         }
       }
 
-      function startDownload(query, fmt, btn) {
-        if (btn) {
-          btn.disabled = true;
-          btn.textContent = "جاري...";
+      function fetchVideoFormats(url) {
+        activeLink = normalizeUrl(url);
+        activeVideoTitle = "";
+        selectedFormat = null;
+        modalVideoTitleEl.textContent = "";
+        modalUrlEl.textContent = activeLink;
+        formatDynamicEl.innerHTML = "";
+        formatStatusEl.style.display = "block";
+        formatStatusEl.textContent = "جاري فحص المقطع واستخراج الصيغ المتوفرة...";
+        formatStartBtn.disabled = true;
+        modalBackdropEl.classList.add("open");
+
+        if (!window.fetch) {
+          formatStatusEl.textContent = "تعذّر جلب الصيغ حالياً. أعد المحاولة.";
+          return;
         }
-        var api = API_BASE + "/download?url=" + encodeURIComponent(query) + "&format=" + encodeURIComponent(fmt);
-        fetch(api)
-          .then(function (r) { return r.json(); })
-          .then(function (data) {
-            if (data && data.ok) {
-              showToast("بدأ التحميل إلى مجلد SyrTube");
-              if (btn) btn.textContent = "تم الإرسال";
-            } else {
-              throw new Error((data && data.error) || "فشل بدء التحميل");
-            }
+
+        fetch(getEndpointBase() + "/formats", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ url: activeLink })
+        })
+          .then(function (res) {
+            return res.json().then(function (body) {
+              if (!res.ok) throw new Error((body && body.error) || "تعذّر جلب الصيغ");
+              return body;
+            });
           })
-          .catch(function (err) {
-            showToast(err.message || "تعذر بدء التحميل");
-            if (btn) {
-              btn.disabled = false;
-              btn.textContent = "تحميل";
-            }
+          .then(function (data) {
+            statusPillEl.textContent = "جاهز";
+            statusPillEl.className = "status-pill online";
+            renderDynamicFormats(data);
+          })
+          .catch(function () {
+            statusPillEl.textContent = "غير متصل";
+            statusPillEl.className = "status-pill offline";
+            formatStatusEl.textContent = "تعذّر جلب الصيغ حالياً. تأكد من الاتصال ثم اضغط إعادة الفحص.";
           });
+      }
+
+      function closeFormatModal() {
+        modalBackdropEl.classList.remove("open");
       }
 
       function switchNav(name) {
@@ -1193,11 +2421,12 @@
             for (var j = 0; j < topTabs.length; j++) topTabs[j].classList.remove("active");
             tab.classList.add("active");
             if (which === "youtube") {
-              // بدون فتح صفحة ويب: نعيد التوجيه لخانة البحث لجلب الصيغ فقط
-              topTabs[0].click();
-              var inp = document.getElementById("search-input");
-              if (inp) inp.focus();
-              showToast("الصق رابط الفيديو في خانة البحث لجلب الصيغ");
+              searchViewEl.style.display = "none";
+              ytPanelEl.classList.add("active");
+              homeBodyEl.classList.add("yt-mode");
+              if (!ytLoaded) {
+                loadYouTubeHome();
+              }
             } else {
               searchViewEl.style.display = "";
               ytPanelEl.classList.remove("active");
@@ -1208,46 +2437,128 @@
       }
 
       document.getElementById("yt-reload").onclick = function () {
-        showToast("استخدم خانة البحث لجلب الصيغ بدون فتح صفحات");
+        loadYouTubeHome();
       };
       document.getElementById("yt-back-home").onclick = function () { topTabs[0].click(); };
+
       document.getElementById("yt-download").onclick = function () {
-        var inp = document.getElementById("search-input");
-        if (inp && inp.value.trim()) fetchFormats(inp.value.trim());
-        else showToast("الصق الرابط في خانة البحث أولاً");
+        var target = (linkInputEl && isValidMediaUrl(linkInputEl.value)) ? linkInputEl.value.trim() : currentYtUrl;
+        fetchVideoFormats(target);
+      };
+
+      document.getElementById("yt-fallback-retry").onclick = function () {
+        loadYouTubeHome();
+      };
+
+      document.getElementById("yt-fallback-formats").onclick = function () {
+        var target = (linkInputEl && isValidMediaUrl(linkInputEl.value)) ? linkInputEl.value.trim() : currentYtUrl;
+        fetchVideoFormats(target);
       };
 
       document.getElementById("browser-download").onclick = function () {
-        var u = urlBarEl.textContent;
-        if (u && u !== "about:blank") fetchFormats(u);
+        var u = currentBrowserUrl || urlBarEl.textContent;
+        if (isValidMediaUrl(u)) fetchVideoFormats(u);
+        else showToast("لا يوجد رابط صالح");
+      };
+
+      document.getElementById("fallback-formats-btn").onclick = function () {
+        if (currentBrowserUrl) fetchVideoFormats(currentBrowserUrl);
+      };
+
+      linkInputEl.addEventListener("input", syncClearLinkBtn);
+      clearLinkBtn.onclick = function () {
+        linkInputEl.value = "";
+        syncClearLinkBtn();
+        setLinkHint("مخصصة للروابط فقط — يتم جلب الصيغ المتوفرة داخل الفيديو تلقائياً.", false);
+        linkInputEl.focus();
       };
 
       var siteBtns = document.querySelectorAll(".site-btn");
       for (var s = 0; s < siteBtns.length; s++) {
         (function (btn) {
-          btn.onclick = function () {
-            document.getElementById("search-input").focus();
-            showToast("الصق رابط الفيديو في خانة البحث");
-          };
+          btn.onclick = function () { openInApp(btn.getAttribute("data-url")); };
         })(siteBtns[s]);
       }
 
-      // مربع البحث: يجلب الصيغ مباشرة بدون فتح صفحة ويب أو مشغل
-      document.getElementById("search-form").onsubmit = function (e) {
+      document.getElementById("link-form").onsubmit = function (e) {
         e.preventDefault();
-        var q = document.getElementById("search-input").value.trim();
-        if (!q) {
-          showToast("الصق رابطاً أو اكتب اسم المقطع");
+        var raw = linkInputEl.value.trim();
+        if (!raw) {
+          setLinkHint("الرجاء لصق رابط مقطع أولاً.", true);
           return;
         }
-        fetchFormats(q);
+        if (!isValidMediaUrl(raw)) {
+          setLinkHint("هذه الخانة للروابط فقط — أدخل رابطاً صحيحاً.", true);
+          showToast("أدخل رابطاً صحيحاً فقط");
+          return;
+        }
+        setLinkHint("تم التحقق من الرابط — جاري جلب الصيغ.", false);
+        fetchVideoFormats(raw);
+      };
+
+      document.getElementById("format-modal-close").onclick = closeFormatModal;
+      modalBackdropEl.onclick = function (e) {
+        if (e.target === modalBackdropEl) closeFormatModal();
+      };
+
+      document.getElementById("format-retry-btn").onclick = function () {
+        if (activeLink) fetchVideoFormats(activeLink);
+      };
+
+      formatStartBtn.onclick = function () {
+        if (!activeLink || !selectedFormat) return;
+        var payload = {
+          url: activeLink,
+          title: activeVideoTitle || activeLink,
+          formatId: selectedFormat.formatId,
+          formatLabel: selectedFormat.label,
+          kind: selectedFormat.kind,
+          outputDir: currentSettings.path,
+          status: "قيد التحميل",
+          createdAt: Date.now()
+        };
+
+        formatStartBtn.disabled = true;
+        fetch(getEndpointBase() + "/download", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload)
+        })
+          .then(function (res) {
+            return res.json().then(function (body) {
+              if (!res.ok) throw new Error((body && body.error) || "فشل بدء التحميل");
+              return body;
+            });
+          })
+          .then(function () {
+            saveQueueItem(payload);
+            closeFormatModal();
+            showToast("بدأ التحميل بصيغة " + selectedFormat.label);
+          })
+          .catch(function (err) {
+            formatStartBtn.disabled = false;
+            showToast(err.message || "تعذّر بدء التحميل حالياً");
+          });
       };
 
       document.getElementById("browser-back").onclick = function () {
-        frameEl.src = "about:blank";
-        showScreen(homeEl);
+        if (browserHistory.length > 1) {
+          browserHistory.pop();
+          var prev = browserHistory[browserHistory.length - 1];
+          currentBrowserUrl = prev.url;
+          urlBarEl.textContent = prev.url;
+          fallbackEl.classList.toggle("show", !!prev.blocked);
+          frameEl.src = prev.src;
+        } else {
+          browserHistory = [];
+          fallbackEl.classList.remove("show");
+          frameEl.src = "about:blank";
+          showScreen(homeEl);
+        }
       };
       document.getElementById("browser-close").onclick = function () {
+        browserHistory = [];
+        fallbackEl.classList.remove("show");
         frameEl.src = "about:blank";
         showScreen(homeEl);
       };
@@ -1267,7 +2578,9 @@
         renderDownloadsList();
       };
       document.getElementById("dl-delete-btn").onclick = function () {
-        showToast("لا توجد ملفات محددة للحذف");
+        try { localStorage.removeItem(QUEUE_KEY); } catch (e) {}
+        renderDownloadsList();
+        showToast("تم مسح سجل التحميلات");
       };
       document.getElementById("dl-filter-toggle").onclick = function () {
         this.classList.toggle("active-filter");
@@ -1284,20 +2597,25 @@
         })(chips[c]);
       }
 
-      var settingIds = ["set-lang", "set-safe", "set-player", "set-path", "set-max", "set-wifi"];
+      var settingIds = ["set-lang", "set-safe", "set-player", "set-path", "set-endpoint", "set-max", "set-wifi"];
       for (var si = 0; si < settingIds.length; si++) {
         document.getElementById(settingIds[si]).onchange = saveSettingsFromUI;
       }
 
       document.getElementById("settings-reset-btn").onclick = function () {
         currentSettings = {
-          lang: defaultSettings.lang, safe: defaultSettings.safe,
-          player: defaultSettings.player, path: defaultSettings.path,
-          max: defaultSettings.max, wifi: defaultSettings.wifi
+          lang: defaultSettings.lang,
+          safe: defaultSettings.safe,
+          player: defaultSettings.player,
+          path: defaultSettings.path,
+          endpoint: defaultSettings.endpoint,
+          max: defaultSettings.max,
+          wifi: defaultSettings.wifi
         };
         safeSetStorage(SETTINGS_KEY, JSON.stringify(currentSettings));
         applySettingsToUI();
         updateStorageInfo();
+        checkServiceHealth();
         showToast("تمت استعادة الإعدادات الافتراضية");
       };
 
@@ -1318,13 +2636,22 @@
         }
       };
 
-      fixImagePaths();
-      applySettingsToUI();
-      updateStorageInfo();
+      try {
+        fixImagePaths();
+        applySettingsToUI();
+        syncClearLinkBtn();
+        updateStorageInfo();
+        checkServiceHealth();
+      } catch (e) {}
 
-      setTimeout(function () {
-        showScreen(homeEl);
-      }, 1200);
+      if (splashEl) {
+        splashEl.addEventListener("click", enterHome);
+      }
+
+      setTimeout(enterHome, 1200);
+      window.addEventListener("load", function () {
+        setTimeout(enterHome, 1500);
+      });
     })();
   </script>
 </body>
